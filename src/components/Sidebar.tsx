@@ -156,23 +156,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Identitas Instansi: DPUPR Kabupaten Nagekeo */}
         <div className="p-5 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 p-0.5 shadow-lg shadow-amber-500/30 flex-shrink-0">
-              <div className="w-full h-full bg-[#0F294A] rounded-[10px] flex items-center justify-center">
-                <svg
-                  className="w-7 h-7 text-amber-400"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 21h18M4 18h16M6 18V9l6-5 6 5v9M9 18v-5h6v5"
-                  />
-                  <circle cx="12" cy="8.5" r="1.2" fill="#F59E0B" />
-                </svg>
-              </div>
+            <div className="w-11 h-11 rounded-xl bg-white p-1 shadow-lg shadow-amber-500/20 flex-shrink-0 flex items-center justify-center">
+              <img
+                src="/assets/aistudio/PUPR_91b35df7.png"
+                alt="Logo Dinas PUPR"
+                className="w-full h-full object-contain rounded-lg"
+              />
             </div>
             <div>
               <div className="flex items-center gap-1.5">

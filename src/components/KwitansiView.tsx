@@ -1,24 +1,40 @@
 import React from 'react';
-import { Printer, FilePenLine } from 'lucide-react';
-import { ASNEmployee, SPTPackage } from '../types';
+import { Printer } from 'lucide-react';
+import { ActiveMenuTab, ASNEmployee, SPTPackage } from '../types';
 import { formatRp, getASNByNo, terbilang } from '../utils/formatters';
+import { OfficialKopSurat } from './OfficialKopSurat';
+import { RekapSourceBar } from './RekapSourceBar';
 
 interface KwitansiViewProps {
   pkg: SPTPackage;
+  sptPackages: SPTPackage[];
   asnDatabase: ASNEmployee[];
+  onSelectPackage: (id: string) => void;
   onEditPackage: (pkg: SPTPackage) => void;
+  onSwitchTab: (tab: ActiveMenuTab) => void;
 }
 
 export const KwitansiView: React.FC<KwitansiViewProps> = ({
   pkg,
+  sptPackages,
   asnDatabase,
+  onSelectPackage,
   onEditPackage,
+  onSwitchTab,
 }) => {
   const firstAsn = getASNByNo(asnDatabase, pkg.petugas[0]?.asnNo || 1);
   const grandTotal = pkg.petugas.reduce((acc, p) => acc + p.bruto, 0);
 
   return (
     <div className="space-y-6">
+      <RekapSourceBar
+        sptPackages={sptPackages}
+        activePackage={pkg}
+        onSelectPackage={onSelectPackage}
+        onEditPackage={onEditPackage}
+        onSwitchTab={onSwitchTab}
+      />
+
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 className="text-base font-extrabold text-[#0F294A]">
@@ -28,32 +44,21 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
             Tersinkron otomatis dengan {pkg.petugas.length} personel SPD, {pkg.lamaHari} hari dinas, dan Kode Rekening {pkg.kodeRekening}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onEditPackage(pkg)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <FilePenLine className="w-3.5 h-3.5" />
-            <span>Edit Isian SPT</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Cetak Kwitansi Resmi</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer"
+        >
+          <Printer className="w-3.5 h-3.5" />
+          <span>Cetak Kwitansi Resmi</span>
+        </button>
       </div>
 
       <div className="official-paper print-container max-w-5xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12px] leading-snug">
-        <div className="flex justify-between items-start border-b-2 border-black pb-2 mb-3">
+        <OfficialKopSurat compact />
+
+        <div className="flex justify-between items-start border-b border-black pb-2 mb-3">
           <div>
-            <p className="font-bold text-sm uppercase">
-              PEMERINTAH KABUPATEN NAGEKEO
-            </p>
             <p className="font-extrabold text-base uppercase underline">
               TANDA BUKTI PEMBAYARAN
             </p>

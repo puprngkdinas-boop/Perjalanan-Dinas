@@ -1,22 +1,30 @@
 import React from 'react';
-import { CheckCheck, Printer, FilePenLine } from 'lucide-react';
-import { ASNEmployee, SPTPackage } from '../types';
+import { CheckCheck, Printer } from 'lucide-react';
+import { ActiveMenuTab, ASNEmployee, SPTPackage } from '../types';
 import { formatRp, getASNByNo } from '../utils/formatters';
+import { OfficialKopSurat } from './OfficialKopSurat';
+import { RekapSourceBar } from './RekapSourceBar';
 
 interface DaftarBayarViewProps {
   pkg: SPTPackage;
+  sptPackages: SPTPackage[];
   asnDatabase: ASNEmployee[];
+  onSelectPackage: (id: string) => void;
   onToggleTxStatus: (pkgId: string, personIdx: number) => void;
   onMarkAllPaid: (pkgId: string) => void;
   onEditPackage: (pkg: SPTPackage) => void;
+  onSwitchTab: (tab: ActiveMenuTab) => void;
 }
 
 export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
   pkg,
+  sptPackages,
   asnDatabase,
+  onSelectPackage,
   onToggleTxStatus,
   onMarkAllPaid,
   onEditPackage,
+  onSwitchTab,
 }) => {
   const totalBruto = pkg.petugas.reduce((acc, p) => acc + p.bruto, 0);
   const totalPfk = pkg.petugas.reduce((acc, p) => acc + p.pfk, 0);
@@ -24,6 +32,14 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
 
   return (
     <div className="space-y-6">
+      <RekapSourceBar
+        sptPackages={sptPackages}
+        activePackage={pkg}
+        onSelectPackage={onSelectPackage}
+        onEditPackage={onEditPackage}
+        onSwitchTab={onSwitchTab}
+      />
+
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 className="text-base font-extrabold text-[#0F294A]">
@@ -34,14 +50,6 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onEditPackage(pkg)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <FilePenLine className="w-3.5 h-3.5" />
-            <span>Edit Isian SPT</span>
-          </button>
           <button
             type="button"
             onClick={() => onMarkAllPaid(pkg.id)}
@@ -62,15 +70,10 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
       </div>
 
       <div className="official-paper print-container max-w-5xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12px] leading-snug">
-        <div className="text-center border-b-2 border-black pb-3 mb-4">
-          <p className="font-bold text-sm uppercase">
-            PEMERINTAH KABUPATEN NAGEKEO
-          </p>
-          <p className="font-extrabold text-base uppercase">
-            DINAS PEKERJAAN UMUM DAN PENATAAN RUANG
-          </p>
-          <p className="text-xs">JL. IR. SUTAMI - MBAY</p>
-          <h3 className="font-bold text-sm uppercase underline mt-3">
+        <OfficialKopSurat compact />
+
+        <div className="text-center pb-3 mb-4">
+          <h3 className="font-bold text-sm uppercase underline">
             PEMBAYARAN KOLEKTIF
           </h3>
           <p className="text-xs font-bold mt-0.5">

@@ -1,19 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, UserCheck, Stamp, Printer, FilePenLine, Layers } from 'lucide-react';
-import { ASNEmployee, DocPreviewMode, PetugasSPPD, SPTPackage } from '../types';
+import { FileText, UserCheck, Stamp, Printer, Layers } from 'lucide-react';
+import {
+  ActiveMenuTab,
+  ASNEmployee,
+  DocPreviewMode,
+  PetugasSPPD,
+  SPTPackage,
+} from '../types';
 import { getASNByNo, terbilangAngka } from '../utils/formatters';
 import { OfficialKopSurat } from './OfficialKopSurat';
+import { RekapSourceBar } from './RekapSourceBar';
 
 interface OfficialDocumentsViewProps {
   pkg: SPTPackage;
+  sptPackages: SPTPackage[];
   asnDatabase: ASNEmployee[];
+  onSelectPackage: (id: string) => void;
   onEditPackage: (pkg: SPTPackage) => void;
+  onSwitchTab: (tab: ActiveMenuTab) => void;
 }
 
 export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
   pkg,
+  sptPackages,
   asnDatabase,
+  onSelectPackage,
   onEditPackage,
+  onSwitchTab,
 }) => {
   const [docMode, setDocMode] = useState<DocPreviewMode>('spt');
   const [selectedPersonIdx, setSelectedPersonIdx] = useState<number>(0);
@@ -206,6 +219,14 @@ export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
 
   return (
     <div className="space-y-5">
+      <RekapSourceBar
+        sptPackages={sptPackages}
+        activePackage={pkg}
+        onSelectPackage={onSelectPackage}
+        onEditPackage={onEditPackage}
+        onSwitchTab={onSwitchTab}
+      />
+
       {/* Toolbar Kontrol Dokumen */}
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div className="flex flex-wrap items-center gap-2">
@@ -299,15 +320,6 @@ export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
               )}
             </>
           )}
-
-          <button
-            type="button"
-            onClick={() => onEditPackage(pkg)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <FilePenLine className="w-3.5 h-3.5" />
-            <span>Edit Isian SPT</span>
-          </button>
 
           <button
             type="button"

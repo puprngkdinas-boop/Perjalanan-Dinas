@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Printer, Compass, ImagePlus, Trash2, FilePenLine } from 'lucide-react';
-import { ASNEmployee, SPTPackage, VisualDocItem } from '../types';
+import { Printer, Compass, ImagePlus, Trash2 } from 'lucide-react';
+import {
+  ActiveMenuTab,
+  ASNEmployee,
+  SPTPackage,
+  VisualDocItem,
+} from '../types';
 import { getASNByNo } from '../utils/formatters';
 import { OfficialKopSurat } from './OfficialKopSurat';
+import { RekapSourceBar } from './RekapSourceBar';
 
 interface LaporanVisualViewProps {
   pkg: SPTPackage;
+  sptPackages: SPTPackage[];
   asnDatabase: ASNEmployee[];
+  onSelectPackage: (id: string) => void;
   onUpdateLaporan: (
     pkgId: string,
     hasilLaporan: string,
@@ -14,13 +22,17 @@ interface LaporanVisualViewProps {
     visualDocs: VisualDocItem[]
   ) => void;
   onEditPackage: (pkg: SPTPackage) => void;
+  onSwitchTab: (tab: ActiveMenuTab) => void;
 }
 
 export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
   pkg,
+  sptPackages,
   asnDatabase,
+  onSelectPackage,
   onUpdateLaporan,
   onEditPackage,
+  onSwitchTab,
 }) => {
   const [hasil, setHasil] = useState(pkg.hasilLaporan);
   const [usul, setUsul] = useState(pkg.usulSaran);
@@ -89,6 +101,14 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
 
   return (
     <div className="space-y-6">
+      <RekapSourceBar
+        sptPackages={sptPackages}
+        activePackage={pkg}
+        onSelectPackage={onSelectPackage}
+        onEditPackage={onEditPackage}
+        onSwitchTab={onSwitchTab}
+      />
+
       {/* Toolbar Editor Hasil Laporan & Visual */}
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
@@ -102,14 +122,6 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onEditPackage(pkg)}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <FilePenLine className="w-3.5 h-3.5" />
-              <span>Edit Isian SPT</span>
-            </button>
             <label className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow flex items-center gap-1.5 cursor-pointer">
               <ImagePlus className="w-3.5 h-3.5" />
               <span>Unggah Foto Lapangan</span>

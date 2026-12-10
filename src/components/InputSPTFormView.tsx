@@ -1154,8 +1154,8 @@ export const InputSPTFormView: React.FC<InputSPTFormViewProps> = ({
               <Sparkles className="w-4 h-4 text-amber-400" />
               <span>
                 {isEditing
-                  ? 'Simpan Perubahan & Sinkronkan Semua Dokumen'
-                  : 'Simpan & Generate Semua Dokumen (SPT, SPD, Laporan, Kwitansi)'}
+                  ? 'Simpan Perubahan ke Rekapitulasi & Sinkronkan Dokumen'
+                  : 'Simpan ke Rekapitulasi & Siapkan Output Dokumen'}
               </span>
             </button>
           </div>

@@ -190,17 +190,17 @@ export default function App() {
       );
       setEditingPackage(null);
       setActiveSptId(pkg.id);
-      setActiveTab('dokumen-spt');
+      setActiveTab('rekap-perjadin');
       addToast(
-        `Perubahan ${pkg.nomorSpt} (${pkg.petugas.length} SPD) disinkronkan ke semua dokumen & DPA!`,
+        `Perubahan ${pkg.nomorSpt} masuk ke Rekapitulasi & disinkronkan ke semua dokumen!`,
         'success'
       );
     } else {
       setSptPackages((prev) => [pkg, ...prev]);
       setActiveSptId(pkg.id);
-      setActiveTab('dokumen-spt');
+      setActiveTab('rekap-perjadin');
       addToast(
-        `Paket ${pkg.nomorSpt} (${pkg.petugas.length} SPD) berhasil disimpan & digenerate!`,
+        `Paket ${pkg.nomorSpt} (${pkg.petugas.length} SPD) masuk ke Rekapitulasi & siap dicetak di Output Dokumen!`,
         'success'
       );
     }
@@ -290,6 +290,12 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  const isOutputTab =
+    activeTab === 'dokumen-spt' ||
+    activeTab === 'laporan-visual' ||
+    activeTab === 'kwitansi' ||
+    activeTab === 'daftar-bayar';
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
       <Sidebar
@@ -368,38 +374,68 @@ export default function App() {
             />
           )}
 
+          {isOutputTab && !activePackage && (
+            <div className="bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm max-w-xl mx-auto mt-8 space-y-3">
+              <h3 className="text-base font-extrabold text-[#0F294A]">
+                Belum Ada Data di Rekapitulasi Perjalanan Dinas
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Output dokumen (SPT, SPD, Laporan & Data Visual, Kwitansi, dan Daftar Bayar) dibuat langsung dari perjalanan dinas yang telah diinput ke dalam Rekapitulasi.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('input-sppd')}
+                className="px-5 py-2.5 rounded-xl bg-[#0F294A] hover:bg-blue-900 text-white text-xs font-bold cursor-pointer"
+              >
+                + Input Isian SPT & SPPD Sekarang
+              </button>
+            </div>
+          )}
+
           {activeTab === 'dokumen-spt' && activePackage && (
             <OfficialDocumentsView
               pkg={activePackage}
+              sptPackages={sptPackages}
               asnDatabase={asnDatabase}
+              onSelectPackage={handleSelectActiveSpt}
               onEditPackage={handleEditPackage}
+              onSwitchTab={handleSelectTab}
             />
           )}
 
           {activeTab === 'laporan-visual' && activePackage && (
             <LaporanVisualView
               pkg={activePackage}
+              sptPackages={sptPackages}
               asnDatabase={asnDatabase}
+              onSelectPackage={handleSelectActiveSpt}
               onUpdateLaporan={handleUpdateLaporan}
               onEditPackage={handleEditPackage}
+              onSwitchTab={handleSelectTab}
             />
           )}
 
           {activeTab === 'kwitansi' && activePackage && (
             <KwitansiView
               pkg={activePackage}
+              sptPackages={sptPackages}
               asnDatabase={asnDatabase}
+              onSelectPackage={handleSelectActiveSpt}
               onEditPackage={handleEditPackage}
+              onSwitchTab={handleSelectTab}
             />
           )}
 
           {activeTab === 'daftar-bayar' && activePackage && (
             <DaftarBayarView
               pkg={activePackage}
+              sptPackages={sptPackages}
               asnDatabase={asnDatabase}
+              onSelectPackage={handleSelectActiveSpt}
               onToggleTxStatus={handleToggleTxStatus}
               onMarkAllPaid={handleMarkAllPaid}
               onEditPackage={handleEditPackage}
+              onSwitchTab={handleSelectTab}
             />
           )}
         </main>
