@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM-SPPD | DPUPR Kabupaten Nagekeo</title>
+    
+    <!-- Google Fonts: Inter & Times New Roman fallback untuk dokumen cetak -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Konfigurasi Warna Kustom DPUPR Nagekeo -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Times New Roman"', 'Times', 'serif'],
+                    },
+                    colors: {
+                        pupr: {
+                            navy: '#0F294A',      // Biru Navy Utama
+                            blue: '#1D4ED8',      // Biru Cerah Infrastruktur
+                            yellow: '#F59E0B',    // Kuning/Emas Konstruksi
+                            amber: '#D97706',     // Oranye Gelap
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Format Kertas Dokumen Resmi Dinas */
+        .official-paper {
+            font-family: 'Times New Roman', Times, serif;
+            color: #000000;
+            background: #ffffff;
+        }
+        .official-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .official-table th, .official-table td {
+            border: 1px solid #000000;
+            padding: 5px 7px;
+            vertical-align: top;
+        }
+
+        /* Aturan Khusus Saat Cetak (Print) */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 10mm;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-amber-400 selection:text-[#0F294A]">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none no-print"></div>
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Backdrop Mobile Sidebar -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 z-20 hidden lg:hidden backdrop-blur-sm transition-opacity no-print"></div>
+
+        <!-- =================================================================== -->
+        <!-- 1. SIDEBAR NAVIGASI KIRI (7 MENU SESUAI STRUKTUR PDF DPUPR)         -->
+        <!-- =================================================================== -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-72 bg-gradient-to-b from-[#0A1D36] via-[#0F294A] to-[#173A69] text-white transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col shadow-2xl no-print">
+            
+            <!-- Identitas Instansi: DPUPR Kabupaten Nagekeo -->
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 p-0.5 shadow-lg shadow-amber-500/30 flex-shrink-0">
+                        <div class="w-full h-full bg-[#0F294A] rounded-[10px] flex items-center justify-center">
+                            <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M6 18V9l6-5 6 5v9M9 18v-5h6v5" />
+                                <circle cx="12" cy="8.5" r="1.2" fill="#F59E0B" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-base tracking-tight text-white">SIM-SPPD</span>
+                            <span class="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-400 text-[#0F294A] rounded">NAGEKEO</span>
+                        </div>
+                        <p class="text-[11px] text-blue-200/90 leading-tight mt-0.5 font-medium">DPUPR Kab. Nagekeo<br><span class="text-[10px] text-amber-300/80">Kompleks Bendung Sutami - Mbay</span></p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 7 Menu Navigasi Utama -->
+            <div class="flex-1 overflow-y-auto py-4 px-3.5 space-y-1">
+                <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-300/60 mb-1.5">Navigasi Utama</p>
+                
+                <!-- 1. Dashboard Utama -->
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-[#0F294A] font-bold shadow-md shadow-amber-500/20 text-left transition-all cursor-pointer">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-sm"></i>
+                    <span class="text-xs sm:text-sm">1. Dashboard Utama</span>
+                </button>
+
+                <!-- 2. Data Master ASN & Rekening -->
+                <button onclick="switchTab('asn')" id="nav-asn" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-address-book w-5 text-center text-sm text-cyan-400"></i>
+                        <span class="text-xs sm:text-sm">2. Data Master ASN & Rek</span>
+                    </div>
+                    <span id="badge-asn-count" class="px-1.5 py-0.5 text-[10px] font-bold bg-cyan-500/20 text-cyan-300 rounded-md">37</span>
+                </button>
+
+                <p class="px-3 pt-3 text-[10px] font-bold uppercase tracking-wider text-blue-300/60 mb-1.5">Alur Dokumen Perjadin</p>
+
+                <!-- 3. Input Isian SPT & SPPD (Form Utama) -->
+                <button onclick="switchTab('input-sppd')" id="nav-input-sppd" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pen w-5 text-center text-sm text-amber-400"></i>
+                        <span class="text-xs sm:text-sm">3. Input Isian SPT & SPPD</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded">FORM</span>
+                </button>
+
+                <!-- 4. Dokumen SPT & SPD (Cetak/Pratinjau) -->
+                <button onclick="switchTab('dokumen-spt')" id="nav-dokumen-spt" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer">
+                    <i class="fa-solid fa-file-contract w-5 text-center text-sm text-blue-400"></i>
+                    <span class="text-xs sm:text-sm">4. Dokumen SPT & SPD</span>
+                </button>
+
+                <!-- 5. Laporan Perjalanan Dinas & Visual -->
+                <button onclick="switchTab('laporan-visual')" id="nav-laporan-visual" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer">
+                    <i class="fa-solid fa-camera-retro w-5 text-center text-sm text-indigo-400"></i>
+                    <span class="text-xs sm:text-sm">5. Laporan & Visual</span>
+                </button>
+
+                <!-- 6. Tanda Bukti Pembayaran (Kwitansi) -->
+                <button onclick="switchTab('kwitansi')" id="nav-kwitansi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer">
+                    <i class="fa-solid fa-receipt w-5 text-center text-sm text-emerald-400"></i>
+                    <span class="text-xs sm:text-sm">6. Kwitansi / Bukti Bayar</span>
+                </button>
+
+                <!-- 7. Daftar Bayar Kolektif -->
+                <button onclick="switchTab('daftar-bayar')" id="nav-daftar-bayar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer">
+                    <i class="fa-solid fa-money-check-dollar w-5 text-center text-sm text-teal-300"></i>
+                    <span class="text-xs sm:text-sm">7. Daftar Bayar Kolektif</span>
+                </button>
+            </div>
+
+            <!-- Kartu Informasi Pengguna Anggaran & Bendahara -->
+            <div class="p-3.5 m-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold text-amber-300 uppercase tracking-wider"><i class="fa-solid fa-building-columns mr-1"></i> DPA DPUPR 2026</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Bank NTT Mbay</span>
+                </div>
+                <div class="text-[11px] text-blue-100/90 space-y-0.5">
+                    <p><span class="text-blue-300">PA:</span> SYARIFUDIN IBRAHIM, ST</p>
+                    <p><span class="text-blue-300">BP:</span> FLORENTINA WONGA</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- =================================================================== -->
+        <!-- KONTEN UTAMA KANAN                                                  -->
+        <!-- =================================================================== -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- HEADER ATAS -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-7 py-3 flex items-center justify-between gap-4 z-10 shadow-sm no-print">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 id="header-title" class="text-base sm:text-lg font-extrabold text-[#0F294A] tracking-tight">Dashboard Utama</h1>
+                            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> TA 2026
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">Pemerintah Kabupaten Nagekeo • Dinas Pekerjaan Umum dan Penataan Ruang</p>
+                    </div>
+                </div>
+
+                <!-- Pemilih Paket SPT Aktif untuk Pratinjau Dokumen (Menu 4, 5, 6, 7) -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center gap-2 bg-blue-50/80 border border-blue-200 px-3 py-1.5 rounded-xl">
+                        <span class="text-[11px] font-bold text-[#0F294A] whitespace-nowrap"><i class="fa-solid fa-folder-tree text-blue-600 mr-1"></i> Paket SPT Aktif:</span>
+                        <select id="global-spt-selector" onchange="selectActiveSPT(this.value)" class="text-xs font-bold text-blue-800 bg-transparent outline-none cursor-pointer max-w-[240px]">
+                            <!-- Diisi via JS -->
+                        </select>
+                    </div>
+
+                    <!-- Profil Operator / Bendahara -->
+                    <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-800 leading-tight">Florentina Wonga</p>
+                            <p class="text-[10px] font-semibold text-amber-600">Bendahara Pengeluaran</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0F294A] to-blue-700 text-amber-400 font-extrabold flex items-center justify-center shadow text-xs ring-2 ring-amber-400/50">
+                            FW
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- AREA UTAMA SCROLLABLE -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- =============================================================== -->
+                <!-- VIEW 1: DASHBOARD UTAMA                                         -->
+                <!-- =============================================================== -->
+                <section id="view-dashboard" class="tab-view space-y-6">
+                    
+                    <!-- Banner Identitas Instansi & Tombol Cepat -->
+                    <div class="bg-gradient-to-r from-[#0F294A] via-[#163B6B] to-[#1D4ED8] rounded-2xl p-6 text-white shadow-lg relative overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div class="relative z-10">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-2">
+                                <i class="fa-solid fa-landmark"></i> Kompleks Bendung Sutami - Mbay, Kab. Nagekeo
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Sistem Manajemen Perjalanan Dinas (SIM-SPPD)</h2>
+                            <p class="text-blue-100/90 text-xs sm:text-sm mt-1 max-w-2xl">
+                                Terintegrasi dari Format Isian SPT & SPPD Dalam/Luar Daerah, Laporan Kegiatan & Koordinat Visual, Tanda Bukti Pembayaran (Kwitansi), hingga Daftar Bayar Kolektif Bank NTT Cab. Mbay.
+                            </p>
+                        </div>
+                        <div class="relative z-10 flex flex-wrap gap-2.5 w-full lg:w-auto">
+                            <button onclick="switchTab('input-sppd')" class="flex-1 sm:flex-none px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-[#0F294A] font-extrabold text-xs sm:text-sm rounded-xl shadow-lg shadow-amber-500/30 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                <i class="fa-solid fa-plus-circle"></i> Input Isian SPT & SPPD
+                            </button>
+                            <button onclick="switchTab('dokumen-spt')" class="flex-1 sm:flex-none px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                <i class="fa-solid fa-print text-amber-300"></i> Cetak Dokumen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Kartu KPI Warna Kontras -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                        <!-- KPI 1 -->
+                        <div class="bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] rounded-2xl p-5 text-white shadow-md">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-blue-200 text-xs font-semibold uppercase tracking-wider">Total Paket SPT</p>
+                                    <h3 id="dash-total-spt" class="text-3xl font-extrabold mt-1.5">4 <span class="text-sm font-normal text-blue-200">SPT</span></h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-400 text-lg">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-blue-200 mt-3 pt-2.5 border-t border-white/15">
+                                <span id="dash-total-spd" class="font-bold text-amber-300">14 Lembar SPD</span> diterbitkan TA 2026
+                            </p>
+                        </div>
+
+                        <!-- KPI 2 -->
+                        <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-5 text-white shadow-md">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-amber-50 text-xs font-semibold uppercase tracking-wider">Database ASN & Rekening</p>
+                                    <h3 id="dash-total-asn" class="text-3xl font-extrabold mt-1.5">37 <span class="text-sm font-normal text-amber-100">Pegawai</span></h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-white text-lg">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-amber-50 mt-3 pt-2.5 border-t border-white/20">
+                                Terverifikasi NPWP & <span class="font-bold">Bank NTT Cab. Mbay</span>
+                            </p>
+                        </div>
+
+                        <!-- KPI 3 -->
+                        <div class="bg-gradient-to-br from-cyan-600 to-indigo-700 rounded-2xl p-5 text-white shadow-md">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-cyan-100 text-xs font-semibold uppercase tracking-wider">Realisasi Kwitansi</p>
+                                    <h3 id="dash-total-biaya" class="text-2xl font-extrabold mt-2">Rp 11.450.000</h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-lg">
+                                    <i class="fa-solid fa-coins"></i>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-cyan-100 mt-3 pt-2.5 border-t border-white/15">
+                                DPA DPUPR Kab. Nagekeo TA 2026
+                            </p>
+                        </div>
+
+                        <!-- KPI 4 -->
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-800 rounded-2xl p-5 text-white shadow-md">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider">Serapan Pagu Perjadin</p>
+                                    <h3 class="text-3xl font-extrabold mt-1.5">68,5%</h3>
+                                </div>
+                                <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-lg">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-white/15">
+                                <div class="w-full bg-black/25 rounded-full h-1.5">
+                                    <div class="bg-amber-400 h-1.5 rounded-full" style="width: 68.5%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik & Ringkasan Anggaran DPA -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-[#0F294A] flex items-center gap-2">
+                                        <span class="w-2.5 h-5 rounded-full bg-amber-500"></span>
+                                        Realisasi Perjalanan Dinas per Bidang DPUPR
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Sumber Daya Air, Bina Marga, Cipta Karya, Tata Ruang & Sekretariat</p>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">TA 2026</span>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="bidangChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Kode Rekening DPA -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-[#0F294A] flex items-center gap-2 mb-3">
+                                    <span class="w-2.5 h-5 rounded-full bg-emerald-500"></span>
+                                    Ringkasan Anggaran DPA
+                                </h3>
+                                <div class="space-y-3 text-xs">
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                        <p class="font-bold text-[#0F294A]">Bidang Sumber Daya Air (SDA)</p>
+                                        <p class="font-mono text-[11px] text-slate-500 mt-0.5">1.03.02.2.02.0002.5.1.02.04.001.00003</p>
+                                        <div class="flex justify-between mt-2 font-semibold">
+                                            <span class="text-slate-600">Sumber: Pendapatan Transfer</span>
+                                            <span class="text-emerald-600">Aktif</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                        <p class="font-bold text-[#0F294A]">Bidang Bina Marga</p>
+                                        <p class="font-mono text-[11px] text-slate-500 mt-0.5">1.03.10.2.01.0004.5.1.02.04.001.00001</p>
+                                        <div class="flex justify-between mt-2 font-semibold">
+                                            <span class="text-slate-600">Sumber: DAU / DAK Fisik</span>
+                                            <span class="text-emerald-600">Aktif</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                        <p class="font-bold text-[#0F294A]">Bidang Cipta Karya & Tata Ruang</p>
+                                        <p class="font-mono text-[11px] text-slate-500 mt-0.5">1.03.05.2.01.0001.5.1.02.04.001.00002</p>
+                                        <div class="flex justify-between mt-2 font-semibold">
+                                            <span class="text-slate-600">Sumber: Pendapatan Transfer</span>
+                                            <span class="text-emerald-600">Aktif</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="switchTab('kwitansi')" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition-colors cursor-pointer">
+                                Lihat Rincian Kwitansi & DPA &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Daftar Paket SPT & SPPD Terbaru -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-[#0F294A]">Daftar Paket Perjalanan Dinas Terbaru (DPUPR Kab. Nagekeo)</h3>
+                                <p class="text-xs text-slate-500">Klik aksi untuk langsung membuka Pratinjau SPT/SPD, Laporan, Kwitansi, atau Daftar Bayar</p>
+                            </div>
+                            <button onclick="switchTab('input-sppd')" class="px-4 py-2 bg-[#0F294A] hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                                + Buat SPT Baru
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                        <th class="py-3 px-4">Nomor SPT & SPD</th>
+                                        <th class="py-3 px-4">Bidang & Maksud Perjalanan</th>
+                                        <th class="py-3 px-4">Tempat Tujuan</th>
+                                        <th class="py-3 px-4">Tim Pelaksana</th>
+                                        <th class="py-3 px-4">Tgl & Lama</th>
+                                        <th class="py-3 px-4 text-right">Total Biaya</th>
+                                        <th class="py-3 px-4 text-center">Dokumen Resmi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-spt-table" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Diisi via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- VIEW 2: DATA MASTER ASN & REKENING (37 ASN DARI PDF)            -->
+                <!-- =============================================================== -->
+                <section id="view-asn" class="tab-view hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-[#0F294A]">Data Master ASN, Pangkat, NPWP & Rekening Bank NTT</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Database resmi pegawai Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Nagekeo</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="relative">
+                                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" id="search-asn-input" onkeyup="renderASNTable()" placeholder="Cari Nama, NIP, Jabatan, Rekening..." 
+                                        class="pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 focus:border-blue-600 rounded-xl text-xs w-64 outline-none">
+                                </div>
+                                <button onclick="toggleAddASNForm()" class="px-4 py-2 bg-gradient-to-r from-[#0F294A] to-blue-700 text-white text-xs font-bold rounded-xl shadow flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-user-plus text-amber-300"></i> Tambah ASN Baru
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Form Tambah ASN (Collapsible) -->
+                        <form id="form-add-asn" onsubmit="handleAddASN(event)" class="hidden my-5 p-5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-[#0F294A]"><i class="fa-solid fa-id-card mr-1.5 text-blue-600"></i> Tambah Data Pegawai ASN / PPPK Baru</h3>
+                                <button type="button" onclick="toggleAddASNForm()" class="text-xs text-slate-500 hover:text-rose-600 font-bold">Tutup &times;</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+                                    <input type="text" id="new-asn-nama" required placeholder="Contoh: IR. YOHANES, ST" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">NIP *</label>
+                                    <input type="text" id="new-asn-nip" required placeholder="19850101 201001 1 001" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Pangkat / Golongan</label>
+                                    <input type="text" id="new-asn-pangkat" placeholder="Penata - III/c" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Tingkat Perjadin</label>
+                                    <select id="new-asn-tingkat" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                        <option value="C">Tingkat C (Kepala Dinas)</option>
+                                        <option value="D">Tingkat D (Sekretaris / Kabid)</option>
+                                        <option value="E" selected>Tingkat E (Gol. III / Pejabat Fungsional)</option>
+                                        <option value="F">Tingkat F (Gol. II / I / Pelaksana)</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Jabatan *</label>
+                                    <input type="text" id="new-asn-jabatan" required placeholder="Teknik Pengairan Ahli Muda" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">NPWP</label>
+                                    <input type="text" id="new-asn-npwp" placeholder="00.000.000.0-923.000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">No. Rekening (Bank NTT Cab. Mbay) *</label>
+                                    <input type="text" id="new-asn-rekening" required placeholder="040 02.06.00XXXX-X" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white">
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow cursor-pointer">
+                                    <i class="fa-solid fa-save mr-1"></i> Simpan ke Master ASN
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Tabel Master ASN -->
+                        <div class="overflow-x-auto mt-4">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-[#0F294A] text-white text-[11px] font-bold uppercase tracking-wider">
+                                        <th class="py-3 px-3 text-center">No</th>
+                                        <th class="py-3 px-4">Nama Penerima / ASN</th>
+                                        <th class="py-3 px-4">NIP</th>
+                                        <th class="py-3 px-4">Pangkat / Gol</th>
+                                        <th class="py-3 px-4">Jabatan</th>
+                                        <th class="py-3 px-3 text-center">Tingkat</th>
+                                        <th class="py-3 px-4">NPWP</th>
+                                        <th class="py-3 px-4">Bank & No. Rekening</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="asn-table-body" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Diisi via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- VIEW 3: INPUT ISIAN SPT & SPPD (FORM UTAMA SESUAI PAGE 3 PDF)    -->
+                <!-- =============================================================== -->
+                <section id="view-input-sppd" class="tab-view hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        
+                        <!-- Header Form -->
+                        <div class="bg-gradient-to-r from-[#0F294A] to-[#1D4ED8] px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded bg-amber-400 text-[#0F294A] text-[10px] font-extrabold uppercase tracking-wider">Format Halaman 3 PDF</span>
+                                <h2 class="text-lg sm:text-xl font-extrabold mt-1">FORMAT ISIAN SPT DAN SPPD DALAM / LUAR DAERAH</h2>
+                                <p class="text-xs text-blue-200 mt-0.5">Petunjuk: Lengkapi kolom isian putih berikut. Sistem otomatis menarik NIP, Pangkat, Jabatan & Rekening dari Data Master ASN.</p>
+                            </div>
+                            <button type="button" onclick="resetFormToSample()" class="px-3.5 py-2 bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl text-xs font-bold text-amber-300 cursor-pointer">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Muat Contoh Geolistrik
+                            </button>
+                        </div>
+
+                        <form id="form-isian-spt" onsubmit="handleSaveFullSPT(event)" class="p-6 space-y-6">
+                            
+                            <!-- BAGIAN 1: PENOMORAN SURAT (NO. 1 PADA FORM PDF) -->
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-[#0F294A] text-amber-400 flex items-center justify-center font-bold">1</span>
+                                    Penomoran Surat Perintah Tugas (SPT) & Surat Perjalanan Dinas (SPD)
+                                </h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Klasifikasi Surat</label>
+                                        <input type="text" id="f-kode-klasifikasi" value="000.1.2.3/DPUPR-NGK" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-[#0F294A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Indeks Nomor SPT (Awal)</label>
+                                        <input type="number" id="f-indeks-spt" value="708" required onchange="updatePreviewNomor()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold">
+                                        <span class="text-[10px] text-slate-500">Nomor SPD otomatis berurutan (+1, +2, dst)</span>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Indeks Bulan (2 Digit)</label>
+                                        <select id="f-indeks-bulan" onchange="updatePreviewNomor()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold">
+                                            <option value="01">01 (Januari)</option>
+                                            <option value="02">02 (Februari)</option>
+                                            <option value="03">03 (Maret)</option>
+                                            <option value="04">04 (April)</option>
+                                            <option value="05">05 (Mei)</option>
+                                            <option value="06">06 (Juni)</option>
+                                            <option value="07" selected>07 (Juli)</option>
+                                            <option value="08">08 (Agustus)</option>
+                                            <option value="09">09 (September)</option>
+                                            <option value="10">10 (Oktober)</option>
+                                            <option value="11">11 (November)</option>
+                                            <option value="12">12 (Desember)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Indeks Tahun</label>
+                                        <input type="text" id="f-indeks-tahun" value="2026" onchange="updatePreviewNomor()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold">
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <span class="font-semibold text-amber-900"><i class="fa-solid fa-hashtag mr-1"></i> Pratinjau Nomor SPT: <strong id="preview-no-spt" class="font-mono text-[#0F294A]">000.1.2.3/DPUPR-NGK/708/07/2026</strong></span>
+                                    <span class="font-semibold text-blue-900">Nomor SPD Petugas: <strong id="preview-no-spd-range" class="font-mono">709 s/d 710</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- BAGIAN 2: PETUGAS YANG DIPERINTAHKAN (MULTI-PEGAWAI DINAMIS) -->
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-lg bg-[#0F294A] text-amber-400 flex items-center justify-center font-bold">2</span>
+                                        Daftar Pegawai yang Diperintahkan (Orang ke-1 s/d Orang ke-6+)
+                                    </h3>
+                                    <button type="button" onclick="addPetugasRow()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-user-plus"></i> + Tambah Orang Petugas
+                                    </button>
+                                </div>
+
+                                <div id="petugas-list-container" class="space-y-3">
+                                    <!-- Baris pilihan petugas dirender dinamis via JS -->
+                                </div>
+                            </div>
+
+                            <!-- BAGIAN 3: MAKSUD, TEMPAT TUJUAN (HINGGA 3 DESA) & PEJABAT DESA/KECAMATAN -->
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-[#0F294A] text-amber-400 flex items-center justify-center font-bold">3</span>
+                                    Maksud Perjalanan & Tempat Tujuan (Hingga 3 Desa/Lokasi + Pejabat Pengesah Visum)
+                                </h3>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Maksud Perjalanan Dinas *</label>
+                                    <textarea id="f-maksud" rows="2" required placeholder="Contoh: Dalam Rangka Survey Geolistrik air tanah di Desa Nggolombay" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium outline-none focus:border-blue-600">Dalam Rangka Monitoring & Evaluasi Konstruksi Jaringan Irigasi Teknis</textarea>
+                                </div>
+
+                                <!-- Grid 3 Lokasi Tujuan -->
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                    <!-- Tujuan 1 (Wajib) -->
+                                    <div class="p-4 rounded-xl bg-white border border-blue-200 space-y-2.5 shadow-sm">
+                                        <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Tujuan Pertama (Wajib)</span>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600">Desa / Kecamatan Tujuan 1 *</label>
+                                            <input type="text" id="f-tujuan-1" required value="Desa Nggolombai, Kec. Aesesa" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600">Jabatan Pejabat Pengesah</label>
+                                            <input type="text" id="f-pejabat-jab-1" value="Kepala Desa Nggolombai" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-slate-600">Nama Pejabat</label>
+                                                <input type="text" id="f-pejabat-nama-1" value="Yohanes Vianey" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-slate-600">NIP (Jika ada)</label>
+                                                <input type="text" id="f-pejabat-nip-1" placeholder="-" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tujuan 2 (Opsional) -->
+                                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Tujuan Kedua (Opsional)</span>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600">Desa / Kecamatan Tujuan 2</label>
+                                            <input type="text" id="f-tujuan-2" placeholder="Diisi jika ke dua desa..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600">Jabatan Pejabat Pengesah</label>
+                                            <input type="text" id="f-pejabat-jab-2" placeholder="Contoh: Kepala Desa Tendatoto" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-slate-600">Nama Pejabat</label>
+                                                <input type="text" id="f-pejabat-nama-2" placeholder="Nama Pejabat" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-slate-600">NIP (Jika ada)</label>
+                                                <input type="text" id="f-pejabat-nip-2" placeholder="-" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tujuan 3 (Opsional) -->
+                                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Tujuan Ketiga (Opsional)</span>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600">Desa / Kecamatan Tujuan 3</label>
+                                            <input type="text" id="f-tujuan-3" placeholder="Diisi jika ke tiga desa..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600">Jabatan Pejabat Pengesah</label>
+                                            <input type="text" id="f-pejabat-jab-3" placeholder="Contoh: Camat Aesesa" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-slate-600">Nama Pejabat</label>
+                                                <input type="text" id="f-pejabat-nama-3" placeholder="Nama Pejabat" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-slate-600">NIP (Jika ada)</label>
+                                                <input type="text" id="f-pejabat-nip-3" placeholder="-" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs mt-0.5">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BAGIAN 4: WAKTU, ALAT ANGKUT, PENANDATANGAN & ANGGARAN DPA -->
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0F294A] flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-[#0F294A] text-amber-400 flex items-center justify-center font-bold">4</span>
+                                    Jadwal Pelaksanaan, Pejabat Penandatangan & Pembebanan Anggaran DPA
+                                </h3>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Berangkat *</label>
+                                        <input type="date" id="f-tgl-berangkat" value="2026-07-20" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Harus Kembali *</label>
+                                        <input type="date" id="f-tgl-kembali" value="2026-07-21" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Lama Perjalanan (Hari) *</label>
+                                        <input type="number" id="f-lama" value="2" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Alat Angkut yang Digunakan *</label>
+                                        <select id="f-alat-angkut" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                                            <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+                                            <option value="Kendaraan Dinas">Kendaraan Dinas</option>
+                                            <option value="Angkutan Umum / Darat">Angkutan Umum / Darat</option>
+                                            <option value="Pesawat Udara / Laut">Pesawat Udara / Laut</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Penandatanganan *</label>
+                                        <input type="date" id="f-tgl-ttd" value="2026-07-20" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Pejabat Penandatangan (1=Kadis, 2=Sekdis)</label>
+                                        <select id="f-pejabat-ttd" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#0F294A]">
+                                            <option value="1">1 - Kepala Dinas (SYARIFUDIN IBRAHIM, ST)</option>
+                                            <option value="2">2 - Sekretaris Dinas (ANSELMUS MERE, SE)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bidang *</label>
+                                        <select id="f-bidang" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                                            <option value="Sumber Daya Air">Sumber Daya Air</option>
+                                            <option value="Bina Marga">Bina Marga</option>
+                                            <option value="Cipta Karya">Cipta Karya</option>
+                                            <option value="Penataan Ruang">Penataan Ruang</option>
+                                            <option value="Sekretariat">Sekretariat</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode RUP (Opsional)</label>
+                                        <input type="text" id="f-kode-rup" placeholder="Contoh: 51928374" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Mata Anggaran / Kode Rekening DPA *</label>
+                                        <input type="text" id="f-kode-rekening" value="1.03.02.2.02.0002.5.1.02.04.001.00003" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-blue-800">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Sumber Dana *</label>
+                                        <input type="text" id="f-sumber-dana" value="Pendapatan transfer antar Daerah" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Biaya/Hari (Rp)</label>
+                                            <input type="number" id="f-biaya-hari" value="170000" step="10000" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Transport PP (Rp)</label>
+                                            <input type="number" id="f-transport-pp" value="60000" step="10000" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Submit -->
+                            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                                <button type="submit" class="px-6 py-3 bg-gradient-to-r from-[#0F294A] via-blue-800 to-blue-700 hover:from-blue-900 hover:to-blue-800 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-lg shadow-blue-900/20 flex items-center gap-2 transition-all cursor-pointer">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Simpan & Generate Semua Dokumen (SPT, SPD, Laporan, Kwitansi)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- VIEW 4: DOKUMEN SPT & SPD (PRATINJAU & CETAK RESMI)             -->
+                <!-- =============================================================== -->
+                <section id="view-dokumen-spt" class="tab-view hidden space-y-5">
+                    
+                    <!-- Toolbar Kontrol Dokumen -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setDocMode('spt')" id="btn-mode-spt" class="px-4 py-2 rounded-xl bg-[#0F294A] text-white text-xs font-bold shadow cursor-pointer">
+                                <i class="fa-solid fa-file-lines mr-1.5 text-amber-400"></i> Surat Perintah Tugas (SPT Kolektif)
+                            </button>
+                            <button onclick="setDocMode('spd')" id="btn-mode-spd" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-user-check mr-1.5 text-blue-600"></i> Surat Perjalanan Dinas (SPD Individual)
+                            </button>
+                            <button onclick="setDocMode('visum')" id="btn-mode-visum" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-stamp mr-1.5 text-emerald-600"></i> Lembar Belakang / Visum Tujuan
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <!-- Pemilih Pegawai untuk SPD Individual -->
+                            <div id="spd-person-selector-wrap" class="hidden items-center gap-2">
+                                <span class="text-xs font-bold text-slate-600">Pilih Pegawai SPD:</span>
+                                <select id="spd-person-select" onchange="renderOfficialDocument()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-[#0F294A] bg-white">
+                                    <!-- Diisi via JS -->
+                                </select>
+                            </div>
+
+                            <button onclick="printCurrentDocument('doc-spt-spd-paper')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kanvas Kertas Resmi Dinas -->
+                    <div id="doc-spt-spd-paper" class="official-paper max-w-4xl mx-auto p-8 sm:p-12 rounded-2xl shadow-lg border border-slate-300 text-[13px] leading-relaxed">
+                        <!-- Konten dokumen resmi SPT / SPD / Visum dirender di sini -->
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- VIEW 5: LAPORAN PERJALANAN DINAS & DOKUMENTASI VISUAL           -->
+                <!-- =============================================================== -->
+                <section id="view-laporan-visual" class="tab-view hidden space-y-6">
+                    
+                    <!-- Toolbar Editor Hasil Laporan & Visual -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                            <div>
+                                <h2 class="text-base font-extrabold text-[#0F294A]">Editor & Pratinjau Laporan Perjalanan Dinas & Data Visual</h2>
+                                <p class="text-xs text-slate-500">Sesuai format Halaman 12 & 13 PDF (Checkbox SPT/SPD terlampir, Hasil Koordinat GPS, dan Foto Dokumentasi Lapangan)</p>
+                            </div>
+                            <button onclick="printCurrentDocument('doc-laporan-paper')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-print"></i> Cetak Laporan & Visual
+                            </button>
+                        </div>
+
+                        <!-- Form Edit Cepat Hasil & Usul Saran -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div class="lg:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">5. Hasil Perjalanan Dinas (Uraian Teknis & Koordinat Lapangan)</label>
+                                <textarea id="edit-hasil-laporan" rows="3" onchange="updateLaporanContent()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">6. Usul / Saran Tindak Lanjut</label>
+                                <textarea id="edit-usul-laporan" rows="3" onchange="updateLaporanContent()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pratinjau Kertas Resmi Laporan Perjalanan Dinas + Lampiran Visual -->
+                    <div id="doc-laporan-paper" class="official-paper max-w-4xl mx-auto p-8 sm:p-12 rounded-2xl shadow-lg border border-slate-300 text-[13px] leading-relaxed">
+                        <!-- Konten Laporan & Galeri GPS dirender via JS -->
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- VIEW 6: TANDA BUKTI PEMBAYARAN / KWITANSI (PAGE 14 PDF)         -->
+                <!-- =============================================================== -->
+                <section id="view-kwitansi" class="tab-view hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0F294A]">Tanda Bukti Pembayaran (Kwitansi Perjalanan Dinas)</h2>
+                            <p class="text-xs text-slate-500">Format resmi Halaman 14 PDF dengan rincian Kode Rekening, Biaya/Hari, Transport PP, dan Tanda Tangan PA & Bendahara</p>
+                        </div>
+                        <button onclick="printCurrentDocument('doc-kwitansi-paper')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Cetak Kwitansi Resmi
+                        </button>
+                    </div>
+
+                    <div id="doc-kwitansi-paper" class="official-paper max-w-5xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12px] leading-snug">
+                        <!-- Konten Kwitansi Halaman 14 PDF dirender via JS -->
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- VIEW 7: DAFTAR BAYAR KOLEKTIF BANK NTT (PAGE 15 PDF)            -->
+                <!-- =============================================================== -->
+                <section id="view-daftar-bayar" class="tab-view hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0F294A]">Daftar Pembayaran Kolektif (Transfer Bank NTT Cab. Mbay)</h2>
+                            <p class="text-xs text-slate-500">Format resmi Halaman 15 PDF terhubung otomatis dengan Nomor Rekening ASN & Nominal Kwitansi</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="markAllPaid()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow cursor-pointer">
+                                <i class="fa-solid fa-check-double mr-1"></i> Tandai Semua Lunas Transfer
+                            </button>
+                            <button onclick="printCurrentDocument('doc-daftar-bayar-paper')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-print"></i> Cetak Daftar Bayar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="doc-daftar-bayar-paper" class="official-paper max-w-5xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12px] leading-snug">
+                        <!-- Konten Daftar Bayar Halaman 15 PDF dirender via JS -->
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: DATABASE ASN NAGEKEO, GENERATOR DOKUMEN & INTERAKTIVITAS  -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. DATABASE MASTER ASN & REKENING DPUPR KAB. NAGEKEO (SESUAI HALAMAN 1 & 2 PDF)
+        let asnDatabase = [
+            { no: 1, nama: "SYARIFUDIN IBRAHIM, ST", nip: "19681102 199703 1 008", pangkat: "Pembina Utama Muda - IV/c", jabatan: "Kepala Dinas Pekerjaan Umum dan Penataan Ruang", tingkat: "C", npwp: "16.348.100.1-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000010-1" },
+            { no: 2, nama: "ANSELMUS MERE, SE", nip: "19740413 200901 1 007", pangkat: "Pembina - IV/b", jabatan: "Sekretaris Dinas PUPR", tingkat: "D", npwp: "16.348.105.4-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000025-3" },
+            { no: 3, nama: "ARIF HASAN AKUBA, ST", nip: "19791028 200804 1 002", pangkat: "Pembina - IV/a", jabatan: "Kepala Bidang Sumber Daya Air", tingkat: "D", npwp: "16.348.195.5-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000050-1" },
+            { no: 4, nama: "YOHANES DONI, ST", nip: "19821009 201101 1 014", pangkat: "Penata TK.I - III/d", jabatan: "Teknik Pengairan (Perencanaan & Pengendalian SDA)", tingkat: "E", npwp: "89.389.041.8-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001439-1" },
+            { no: 5, nama: "MUTHALIB ISMAIL, ST", nip: "19830515 201503 1 001", pangkat: "Penata - III/c", jabatan: "JFT Operasi dan Pemeliharaan", tingkat: "E", npwp: "73.417.292.7-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001554-1" },
+            { no: 6, nama: "PAULUS MENGGOTU SOGEN, ST", nip: "19911019 201903 1 011", pangkat: "Penata Muda TK.I - III/b", jabatan: "Analis Pengelolaan Sumber Daya Air", tingkat: "E", npwp: "73.861.106.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.003898-8" },
+            { no: 7, nama: "SILWANUS LAISKODAT", nip: "19690926 200701 1 015", pangkat: "Penata Muda - III/a", jabatan: "Pengamat Irigasi", tingkat: "E", npwp: "47.809.888.2-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001533-2" },
+            { no: 8, nama: "YOHANES BOSCO DEDO", nip: "19800519 200701 1 006", pangkat: "Penata Muda - III/a", jabatan: "Pengelola Pemeliharaan Jaringan Irigasi", tingkat: "E", npwp: "47.809.887.4-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001552-6" },
+            { no: 9, nama: "FRANSISKUS X.A. WANGU", nip: "19691030 200701 1 016", pangkat: "Juru TK.I - I/d", jabatan: "Pengelola Pemeliharaan Jaringan Irigasi", tingkat: "F", npwp: "47.809.879.1-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001534-4" },
+            { no: 10, nama: "MARIA YUNITHA EBU, ST", nip: "19900628 202506 2 002", pangkat: "Penata Muda - III/a", jabatan: "Pengelola Sumber Daya Air", tingkat: "F", npwp: "93.961.369.1-923.000", bank: "BANK NTT CAB. MBAY", rekening: "2511305678" },
+            { no: 11, nama: "ILHAM RIFAIL, ST", nip: "19871206 202421 1 003", pangkat: "Penata Muda - IX", jabatan: "Pengelola Sumber Daya Air Ahli Pratama", tingkat: "E", npwp: "53.932.223.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "2508948223" },
+            { no: 12, nama: "HONORIUS RIWU TIWA, S.Sos", nip: "19870930 202521 1 102", pangkat: "Penata Layanan - IX", jabatan: "Penata Layanan Operasional", tingkat: "E", npwp: "63.698.595.4-923.000", bank: "BANK NTT CAB. MBAY", rekening: "2514269281" },
+            { no: 13, nama: "FLORENTINA WONGA", nip: "19780822 200312 2 006", pangkat: "Penata Muda TK.I - III/b", jabatan: "Bendahara Pengeluaran DPUPR", tingkat: "E", npwp: "16.239.276.5-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001543-5" },
+            { no: 14, nama: "ROBERTUS RENA, ST", nip: "19691013 200502 1 001", pangkat: "Pembina - IV/a", jabatan: "Kepala Bidang Bina Marga", tingkat: "D", npwp: "79.927.850.1-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001139-9" },
+            { no: 15, nama: "ARNOLDUS JANSEN TIBO, ST", nip: "19851004 201101 1 000", pangkat: "Penata TK.I - III/d", jabatan: "Teknik Jalan dan Jembatan Ahli Muda", tingkat: "E", npwp: "89.389.043.4-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001557-5" },
+            { no: 16, nama: "HIERONYMUS NIKODEMUS ROSOK, ST", nip: "19770417 201001 1 012", pangkat: "Penata TK.I - III/d", jabatan: "Kepala Bidang Cipta Karya", tingkat: "D", npwp: "16.386.118.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000126-6" },
+            { no: 17, nama: "GREGORIUS AGUNG TOWA, ST", nip: "19790903 201001 1 015", pangkat: "Penata TK.I - III/d", jabatan: "Kepala Bidang Penataan Ruang", tingkat: "D", npwp: "16.041.171.6-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.003871-1" },
+            { no: 18, nama: "ALEXANDER BASRI, SE", nip: "19860506 201503 1 001", pangkat: "Penata - III/c", jabatan: "Kasubag Umum & Kepegawaian", tingkat: "E", npwp: "90.995.038.8-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000261-0" },
+            { no: 19, nama: "WILHELMUS LAJU LISE", nip: "19750625 199903 1 004", pangkat: "Penata Muda TK.I - III/b", jabatan: "Pengelola Sarana Prasarana", tingkat: "E", npwp: "16.348.034.6-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000390-0" },
+            { no: 20, nama: "SUKUR SEDA", nip: "19680614 200501 1 010", pangkat: "Penata Muda - III/a", jabatan: "Pengawas Lapangan Infrastruktur", tingkat: "E", npwp: "17.309.898.1-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001691-9" },
+            { no: 21, nama: "DHAWE ABDURAHMAN, A.MD.", nip: "19730814 200501 1 013", pangkat: "Penata Muda TK.I - III/b", jabatan: "Pengelola Data Tata Ruang", tingkat: "E", npwp: "16.104.861.6-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000059-6" },
+            { no: 22, nama: "GILDEFRIDUS NIPADO, ST", nip: "19780125 201101 1 006", pangkat: "Penata TK.I - III/d", jabatan: "Teknik Tata Bangunan & Perumahan", tingkat: "E", npwp: "89.389.040.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001083-8" },
+            { no: 23, nama: "ANTONIUS OKI HARTONO, ST", nip: "19761031 200803 1 001", pangkat: "Penata TK.I - III/d", jabatan: "Teknik Jalan & Jembatan", tingkat: "E", npwp: "14.533.787.9-923.000", bank: "BANK NTT CAB. MBAY", rekening: "2501638652" },
+            { no: 24, nama: "RICHARDO SUNNY JODO, ST", nip: "19900831 201503 1 003", pangkat: "Penata - III/c", jabatan: "Analis Infrastruktur Wilayah", tingkat: "E", npwp: "70.412.829.7-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001558-7" },
+            { no: 25, nama: "ILONA SUSAN LOKOLLO, SE.", nip: "19830629 201503 2 001", pangkat: "Penata - III/c", jabatan: "Verifikator Keuangan", tingkat: "E", npwp: "73.417.237.2-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001555-0" },
+            { no: 26, nama: "VERONIKA EJU, A.MD.", nip: "19790617 201001 2 022", pangkat: "Penata Muda TK.I - III/b", jabatan: "Pengadministrasi Keuangan", tingkat: "E", npwp: "16.077.890.8-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001546-7" },
+            { no: 27, nama: "STEPHANUS SERA SAPUTRA", nip: "19700719 200702 1 018", pangkat: "Pengatur TK.I - II/d", jabatan: "Juru Operasi Bendung", tingkat: "F", npwp: "47.809.890.8-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001535-6" },
+            { no: 28, nama: "HERIBERTUS MBIRU", nip: "19791123 200802 1 016", pangkat: "Pengatur TK.I - II/d", jabatan: "Petugas Operasi & Pemeliharaan", tingkat: "F", npwp: "47.809.880.9-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001550-2" },
+            { no: 29, nama: "WILFRIDUS HEYMAS", nip: "19680802 200701 1 036", pangkat: "Pengatur TK.I - II/d", jabatan: "Pengamat Pengairan", tingkat: "F", npwp: "47.809.889.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001532-1" },
+            { no: 30, nama: "SIPRIANUS BAO", nip: "19800329 200901 1 008", pangkat: "Pengatur - II/c", jabatan: "Petugas Pintu Air", tingkat: "F", npwp: "47.809.884.1-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001551-4" },
+            { no: 31, nama: "SERGIUS NADENG", nip: "19790720 200701 1 010", pangkat: "Pengatur TK.I - II/d", jabatan: "Teknisi Peralatan Berat", tingkat: "F", npwp: "89.389.045.7-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001547-2" },
+            { no: 32, nama: "YOHANES ADRIANUS MONI, A.Md", nip: "19790126 200501 1 008", pangkat: "Penata Muda TK.I - III/b", jabatan: "Pengelola Laboratorium Konstruksi", tingkat: "E", npwp: "47.809.885.8-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.001545-9" },
+            { no: 33, nama: "SEVERINUS FAO", nip: "19770716 200701 1 020", pangkat: "Pengatur TK.I - II/d", jabatan: "Pengadministrasi Umum", tingkat: "F", npwp: "16.104.858.2-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000065-0" },
+            { no: 34, nama: "LAMBERTUS DOGHA, ST.", nip: "19860209 201903 1 010", pangkat: "Penata Muda TK.I - III/b", jabatan: "Teknik Pengairan Ahli Pertama", tingkat: "E", npwp: "80.735.479.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.003899-1" },
+            { no: 35, nama: "ROBERTUS THOMAS SIGA TAGE, ST", nip: "19941128 201903 1 010", pangkat: "Penata Muda TK.I - III/b", jabatan: "Teknik Jalan & Jembatan Ahli Pertama", tingkat: "E", npwp: "86.065.754.3-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.003896-4" },
+            { no: 36, nama: "MARTHA DAHU IKA CORNELIS, ST.", nip: "19840313 201903 2 006", pangkat: "Penata Muda TK.I - III/b", jabatan: "Penata Ruang Ahli Pertama", tingkat: "E", npwp: "71.231.002.8-924.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.003897-6" },
+            { no: 37, nama: "KOSMAS DAMIANUS BAWANG", nip: "19780926 200804 1 001", pangkat: "Penata Muda - III/a", jabatan: "Pengelola Aset & Barang Milik Daerah", tingkat: "E", npwp: "16.123.198.0-923.000", bank: "BANK NTT CAB. MBAY", rekening: "040 02.06.000226-1" }
+        ];
+
+        // 2. DATABASE PAKET PERJALANAN DINAS (TERMASUK DATA NYATA PDF: SURVEY GEOLISTRIK DESA NGGOLOMBAY)
+        let sptPackages = [
+            {
+                id: "spt-701",
+                kodeKlasifikasi: "000.1.2.3/DPUPR-NGK",
+                indeksSpt: 701,
+                indeksBulan: "06",
+                indeksTahun: "2026",
+                nomorSpt: "000.1.2.3/DPUPR-NGK/701/06/2026",
+                maksud: "Dalam Rangka Survey Geolistrik air tanah di Desa Nggolombay",
+                tujuanList: [
+                    { desa: "Desa Nggolombai", jabatanPejabat: "Kepala Desa Nggolombai", namaPejabat: "Yohanes Vianey", nipPejabat: "-" },
+                    { desa: "Desa Tendatoto", jabatanPejabat: "Kepala Desa Tendatoto", namaPejabat: "Albertus Dae", nipPejabat: "-" }
+                ],
+                tempatBerangkat: "Mbay",
+                lamaHari: 2,
+                tglBerangkat: "14 July 2026",
+                tglKembali: "15 July 2026",
+                tglTtd: "14 July 2026",
+                pejabatTtdKode: "1", // 1 = Kadis, 2 = Sekretaris
+                alatAngkut: "Kendaraan Pribadi",
+                bidang: "Sumber Daya Air",
+                kodeRekening: "1.03.02.2.02.0002.5.1.02.04.001.00003",
+                kodeRup: "51849201",
+                sumberDana: "Pendapatan transfer antar Daerah",
+                biayaPerHari: 170000,
+                transportPP: 60000,
+                statusBayar: "Lunas Transfer",
+                petugas: [
+                    { asnNo: 6, nomorSpd: "000.1.2.3/DPUPR-NGK/702/06/2026", bruto: 400000, pfk: 0, neto: 400000, statusTx: "Berhasil" },
+                    { asnNo: 11, nomorSpd: "000.1.2.3/DPUPR-NGK/703/06/2026", bruto: 400000, pfk: 0, neto: 400000, statusTx: "Berhasil" },
+                    { asnNo: 7, nomorSpd: "000.1.2.3/DPUPR-NGK/704/06/2026", bruto: 400000, pfk: 0, neto: 400000, statusTx: "Berhasil" },
+                    { asnNo: 8, nomorSpd: "000.1.2.3/DPUPR-NGK/705/06/2026", bruto: 400000, pfk: 0, neto: 400000, statusTx: "Berhasil" },
+                    { asnNo: 12, nomorSpd: "000.1.2.3/DPUPR-NGK/706/06/2026", bruto: 400000, pfk: 0, neto: 400000, statusTx: "Berhasil" },
+                    { asnNo: 9, nomorSpd: "000.1.2.3/DPUPR-NGK/707/06/2026", bruto: 400000, pfk: 0, neto: 400000, statusTx: "Berhasil" }
+                ],
+                hasilLaporan: "Telah melakukan pengukuran geolistrik di Desa Tendatoto, Kecamatan Aesesa Selatan, dengan hasil sebagai berikut:\n1. Tim menuju lokasi pertama pada koordinat 8° 38'28.42\"S; 121°27'21.90\"E dan melaksanakan pengukuran geolistrik dengan hasil Geolistrik Pendugaan Kedalaman Akuifer lepas pada kedalaman 26,9 meter s/d 46 meter dengan tebal akuifer lepas 27,3 meter.\n2. Data kurva resistivitas dan penampang bawah permukaan terlampir.",
+                usulSaran: "Perlu ditindaklanjuti dengan perencanaan teknis pengeboran sumur air tanah dalam untuk mendukung kebutuhan air baku masyarakat Desa Nggolombay dan Desa Tendatoto.",
+                visualDocs: [
+                    { caption: "Pengukuran Geolistrik Titik 1 - Desa Nggolombay", timestamp: "14.07.2026 10:36", coords: "-8.64132, 121.45596", color: "from-emerald-700 to-teal-900" },
+                    { caption: "Pembentangan Kabel Elektroda & Alat Resistivity Meter", timestamp: "14.07.2026 10:35", coords: "-8.64136, 121.45583", color: "from-blue-800 to-indigo-900" },
+                    { caption: "Koordinasi Lapangan bersama Aparat Desa & Tim Teknis SDA", timestamp: "14.07.2026 10:35", coords: "-8.64140, 121.45581", color: "from-amber-700 to-orange-900" }
+                ]
+            },
+            {
+                id: "spt-685",
+                kodeKlasifikasi: "000.1.2.3/DPUPR-NGK",
+                indeksSpt: 685,
+                indeksBulan: "06",
+                indeksTahun: "2026",
+                nomorSpt: "000.1.2.3/DPUPR-NGK/685/06/2026",
+                maksud: "Survei Kondisi Kemantapan Jalan dan Verifikasi Struktur Jembatan Ruas Mauponggo - Boawae",
+                tujuanList: [
+                    { desa: "Kecamatan Mauponggo", jabatanPejabat: "Camat Mauponggo", namaPejabat: "Leonardus Lado, S.IP", nipPejabat: "19760512 200312 1 005" },
+                    { desa: "Kecamatan Boawae", jabatanPejabat: "Camat Boawae", namaPejabat: "Vitalis Ndona, S.Sos", nipPejabat: "19740918 200212 1 004" }
+                ],
+                tempatBerangkat: "Mbay",
+                lamaHari: 3,
+                tglBerangkat: "08 June 2026",
+                tglKembali: "10 June 2026",
+                tglTtd: "08 June 2026",
+                pejabatTtdKode: "1",
+                alatAngkut: "Kendaraan Dinas",
+                bidang: "Bina Marga",
+                kodeRekening: "1.03.10.2.01.0004.5.1.02.04.001.00001",
+                kodeRup: "51849310",
+                sumberDana: "Pendapatan transfer antar Daerah",
+                biayaPerHari: 250000,
+                transportPP: 150000,
+                statusBayar: "Lunas Transfer",
+                petugas: [
+                    { asnNo: 14, nomorSpd: "000.1.2.3/DPUPR-NGK/686/06/2026", bruto: 900000, pfk: 0, neto: 900000, statusTx: "Berhasil" },
+                    { asnNo: 15, nomorSpd: "000.1.2.3/DPUPR-NGK/687/06/2026", bruto: 900000, pfk: 0, neto: 900000, statusTx: "Berhasil" },
+                    { asnNo: 23, nomorSpd: "000.1.2.3/DPUPR-NGK/688/06/2026", bruto: 900000, pfk: 0, neto: 900000, statusTx: "Berhasil" }
+                ],
+                hasilLaporan: "Telah dilaksanakan survei inventarisasi kondisi permukaan jalan dan abutment jembatan pada ruas Mauponggo - Boawae sepanjang 18,4 km.\n1. Ditemukan 3 titik gerusan tebing pada STA 04+200 dan STA 11+850 yang memerlukan pemasangan bronjong penahan.\n2. Dokumentasi titik koordinat kerusakan telah diinput ke sistem database jalan kabupaten.",
+                usulSaran: "Segera diusulkan penanganan darurat talud penahan tanah pada APBD Perubahan TA 2026.",
+                visualDocs: [
+                    { caption: "Pemeriksaan Abutment Jembatan STA 04+200", timestamp: "08.06.2026 09:45", coords: "-8.81240, 121.23410", color: "from-slate-700 to-blue-900" },
+                    { caption: "Pengukuran Lebar Bahu Jalan Ruas Boawae", timestamp: "09.06.2026 11:20", coords: "-8.78910, 121.28190", color: "from-amber-600 to-yellow-800" }
+                ]
+            },
+            {
+                id: "spt-692",
+                kodeKlasifikasi: "000.1.2.3/DPUPR-NGK",
+                indeksSpt: 692,
+                indeksBulan: "06",
+                indeksTahun: "2026",
+                nomorSpt: "000.1.2.3/DPUPR-NGK/692/06/2026",
+                maksud: "Monitoring Fisik Pembangunan Sistem Penyediaan Air Minum (SPAM) Perdesaan & Sanitasi",
+                tujuanList: [
+                    { desa: "Desa Kotakeo, Kec. Nangaroro", jabatanPejabat: "Kepala Desa Kotakeo", namaPejabat: "Petrus Nggadas", nipPejabat: "-" }
+                ],
+                tempatBerangkat: "Mbay",
+                lamaHari: 2,
+                tglBerangkat: "22 June 2026",
+                tglKembali: "23 June 2026",
+                tglTtd: "22 June 2026",
+                pejabatTtdKode: "2", // Sekretaris
+                alatAngkut: "Kendaraan Pribadi",
+                bidang: "Cipta Karya",
+                kodeRekening: "1.03.05.2.01.0001.5.1.02.04.001.00002",
+                kodeRup: "51849455",
+                sumberDana: "DAK Fisik Bidang Air Minum",
+                biayaPerHari: 200000,
+                transportPP: 100000,
+                statusBayar: "Pending Transfer",
+                petugas: [
+                    { asnNo: 16, nomorSpd: "000.1.2.3/DPUPR-NGK/693/06/2026", bruto: 500000, pfk: 0, neto: 500000, statusTx: "Pending" },
+                    { asnNo: 22, nomorSpd: "000.1.2.3/DPUPR-NGK/694/06/2026", bruto: 500000, pfk: 0, neto: 500000, statusTx: "Pending" }
+                ],
+                hasilLaporan: "Progres fisik pembangunan bak reservoir berkapasitas 50 m3 dan pemasangan pipa distribusi HDPE telah mencapai 76,5% sesuai kurva S.",
+                usulSaran: "Penyedia jasa agar menambah tenaga kerja pemasangan sambungan rumah (SR) agar selesai tepat waktu.",
+                visualDocs: [
+                    { caption: "Pengecekan Bak Reservoir SPAM Desa Kotakeo", timestamp: "22.06.2026 14:15", coords: "-8.84512, 121.38901", color: "from-cyan-700 to-blue-900" }
+                ]
+            }
+        ];
+
+        let activeSptId = "spt-701";
+        let currentDocMode = "spt"; // 'spt' | 'spd' | 'visum'
+        let formPetugasIndices = [6, 11]; // Default 2 pegawai di form isian
+
+        // Helper: Cari ASN berdasarkan Nomor Urut
+        function getASN(no) {
+            return asnDatabase.find(a => a.no === parseInt(no)) || asnDatabase[0];
+        }
+
+        // Helper: Format Rupiah
+        function formatRp(num) {
+            return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+        }
+
+        // Helper: Format Tanggal Inggris seperti PDF ("14 July 2026")
+        function formatPdfDate(isoStr) {
+            if (!isoStr) return "-";
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const d = new Date(isoStr);
+            return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        // =====================================================================
+        // NAVIGASI TAB & SELECTOR PAKET SPT AKTIF
+        // =====================================================================
+        function switchTab(tabId) {
+            // Sembunyikan semua view
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            // Reset style tombol sidebar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100/85 hover:text-white hover:bg-white/10 font-medium text-left transition-all cursor-pointer";
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-[#0F294A] font-bold shadow-md shadow-amber-500/20 text-left transition-all cursor-pointer";
+            }
+
+            const titles = {
+                'dashboard': '1. Dashboard Utama',
+                'asn': '2. Data Master ASN & Rekening Bank NTT',
+                'input-sppd': '3. Input Isian SPT & SPPD (Format Resmi)',
+                'dokumen-spt': '4. Pratinjau & Cetak Dokumen SPT / SPD',
+                'laporan-visual': '5. Laporan Perjalanan Dinas & Data Visual',
+                'kwitansi': '6. Tanda Bukti Pembayaran (Kwitansi)',
+                'daftar-bayar': '7. Daftar Pembayaran Kolektif (Bank NTT)'
+            };
+            document.getElementById('header-title').textContent = titles[tabId] || 'SIM-SPPD DPUPR';
+
+            // Refresh render sesuai tab yang dibuka
+            if (tabId === 'dokumen-spt') renderOfficialDocument();
+            if (tabId === 'laporan-visual') renderLaporanDocument();
+            if (tabId === 'kwitansi') renderKwitansiDocument();
+            if (tabId === 'daftar-bayar') renderDaftarBayarDocument();
+
+            if (window.innerWidth < 1024) {
+                const sb = document.getElementById('sidebar');
+                if (!sb.classList.contains('-translate-x-full')) toggleSidebar();
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function refreshGlobalSelector() {
+            const sel = document.getElementById('global-spt-selector');
+            sel.innerHTML = '';
+            sptPackages.forEach(pkg => {
+                const opt = document.createElement('option');
+                opt.value = pkg.id;
+                opt.textContent = `${pkg.nomorSpt} (${pkg.bidang})`;
+                if (pkg.id === activeSptId) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function selectActiveSPT(id) {
+            activeSptId = id;
+            refreshGlobalSelector();
+            populateSpdPersonSelect();
+            renderOfficialDocument();
+            renderLaporanDocument();
+            renderKwitansiDocument();
+            renderDaftarBayarDocument();
+            showToast(`Memuat paket dokumen: ${getActiveSPT().nomorSpt}`, 'info');
+        }
+
+        function getActiveSPT() {
+            return sptPackages.find(p => p.id === activeSptId) || sptPackages[0];
+        }
+
+        // =====================================================================
+        // RENDER VIEW 1: DASHBOARD UTAMA & GRAFIK BIDANG
+        // =====================================================================
+        function renderDashboard() {
+            const tbody = document.getElementById('dashboard-spt-table');
+            tbody.innerHTML = '';
+
+            let totalSpdCount = 0;
+            let totalBiayaAll = 0;
+
+            sptPackages.forEach(pkg => {
+                totalSpdCount += pkg.petugas.length;
+                const pkgTotal = pkg.petugas.reduce((sum, p) => sum + p.bruto, 0);
+                totalBiayaAll += pkgTotal;
+
+                const firstPerson = getASN(pkg.petugas[0].asnNo);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="font-mono font-bold text-[#0F294A] bg-slate-100 px-2 py-1 rounded border border-slate-200 block w-fit">${pkg.nomorSpt}</span>
+                        <span class="text-[10px] text-blue-600 font-semibold mt-0.5 block">${pkg.petugas.length} Lembar SPD Terlampir</span>
+                    </td>
+                    <td class="py-3.5 px-4 max-w-xs">
+                        <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px] mb-1">${pkg.bidang}</span>
+                        <p class="font-semibold text-slate-800 line-clamp-2">${pkg.maksud}</p>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <p class="font-bold text-slate-700"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${pkg.tujuanList.map(t => t.desa).join(', ')}</p>
+                        <span class="text-[10px] text-slate-400">${pkg.alatAngkut}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <p class="font-bold text-slate-800">${firstPerson.nama}${pkg.petugas.length > 1 ? `, dkk (${pkg.petugas.length} Org)` : ''}</p>
+                        <p class="text-[10px] text-slate-400 font-mono">NIP. ${firstPerson.nip}</p>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <p class="font-semibold text-slate-700">${pkg.tglBerangkat}</p>
+                        <span class="text-[10px] text-slate-500">${pkg.lamaHari} Hari</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap font-extrabold text-emerald-700">
+                        Rp ${formatRp(pkgTotal)}
+                    </td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openPackageView('${pkg.id}', 'dokumen-spt')" title="Lihat SPT & SPD" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-[11px] transition-colors cursor-pointer">SPT/SPD</button>
+                            <button onclick="openPackageView('${pkg.id}', 'laporan-visual')" title="Lihat Laporan & Visual" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[11px] transition-colors cursor-pointer">Laporan</button>
+                            <button onclick="openPackageView('${pkg.id}', 'kwitansi')" title="Lihat Kwitansi" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-bold text-[11px] transition-colors cursor-pointer">Kwitansi</button>
+                            <button onclick="openPackageView('${pkg.id}', 'daftar-bayar')" title="Lihat Daftar Bayar" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-white font-bold text-[11px] transition-colors cursor-pointer">Bayar</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('dash-total-spt').innerHTML = `${sptPackages.length} <span class="text-sm font-normal text-blue-200">SPT</span>`;
+            document.getElementById('dash-total-spd').textContent = `${totalSpdCount} Lembar SPD`;
+            document.getElementById('dash-total-asn').innerHTML = `${asnDatabase.length} <span class="text-sm font-normal text-amber-100">Pegawai</span>`;
+            document.getElementById('dash-total-biaya').textContent = `Rp ${formatRp(totalBiayaAll)}`;
+        }
+
+        function openPackageView(pkgId, targetTab) {
+            activeSptId = pkgId;
+            refreshGlobalSelector();
+            populateSpdPersonSelect();
+            switchTab(targetTab);
+        }
+
+        function initBidangChart() {
+            const ctx = document.getElementById('bidangChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Sumber Daya Air', 'Bina Marga', 'Cipta Karya', 'Penataan Ruang', 'Sekretariat'],
+                    datasets: [
+                        {
+                            label: 'Realisasi Anggaran (Juta Rp)',
+                            data: [42.5, 58.0, 36.4, 24.8, 31.2],
+                            backgroundColor: ['#0F294A', '#1D4ED8', '#0891B2', '#4F46E5', '#F59E0B'],
+                            borderRadius: 8,
+                            barPercentage: 0.55
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '600' } } },
+                        y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // RENDER VIEW 2: DATA MASTER ASN & REKENING BANK NTT
+        // =====================================================================
+        function renderASNTable() {
+            const tbody = document.getElementById('asn-table-body');
+            const q = document.getElementById('search-asn-input').value.toLowerCase();
+            tbody.innerHTML = '';
+
+            const filtered = asnDatabase.filter(a => 
+                a.nama.toLowerCase().includes(q) ||
+                a.nip.toLowerCase().includes(q) ||
+                a.jabatan.toLowerCase().includes(q) ||
+                a.rekening.toLowerCase().includes(q)
+            );
+
+            filtered.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center font-bold text-slate-500">${a.no}</td>
+                    <td class="py-3 px-4 font-bold text-[#0F294A]">${a.nama}</td>
+                    <td class="py-3 px-4 font-mono text-slate-600">${a.nip}</td>
+                    <td class="py-3 px-4 text-slate-700">${a.pangkat || '-'}</td>
+                    <td class="py-3 px-4 text-slate-700">${a.jabatan || '-'}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2 py-0.5 rounded-md font-extrabold text-[11px] bg-amber-100 text-amber-800 border border-amber-300">${a.tingkat || '-'}</span>
+                    </td>
+                    <td class="py-3 px-4 font-mono text-slate-600">${a.npwp}</td>
+                    <td class="py-3 px-4">
+                        <span class="font-mono font-bold text-blue-800 block">${a.rekening}</span>
+                        <span class="text-[10px] font-semibold text-emerald-700">${a.bank}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('badge-asn-count').textContent = asnDatabase.length;
+        }
+
+        function toggleAddASNForm() {
+            document.getElementById('form-add-asn').classList.toggle('hidden');
+        }
+
+        function handleAddASN(e) {
+            e.preventDefault();
+            const newAsn = {
+                no: asnDatabase.length + 1,
+                nama: document.getElementById('new-asn-nama').value.toUpperCase(),
+                nip: document.getElementById('new-asn-nip').value,
+                pangkat: document.getElementById('new-asn-pangkat').value || '-',
+                jabatan: document.getElementById('new-asn-jabatan').value,
+                tingkat: document.getElementById('new-asn-tingkat').value,
+                npwp: document.getElementById('new-asn-npwp').value || '-',
+                bank: "BANK NTT CAB. MBAY",
+                rekening: document.getElementById('new-asn-rekening').value
+            };
+            asnDatabase.push(newAsn);
+            renderASNTable();
+            renderDashboard();
+            renderPetugasRows();
+            document.getElementById('form-add-asn').reset();
+            toggleAddASNForm();
+            showToast(`Data ASN ${newAsn.nama} berhasil ditambahkan ke database!`, 'success');
+        }
+
+        // =====================================================================
+        // RENDER VIEW 3: INPUT ISIAN SPT & SPPD (MULTI-PEGAWAI)
+        // =====================================================================
+        function renderPetugasRows() {
+            const container = document.getElementById('petugas-list-container');
+            container.innerHTML = '';
+
+            const indeksSpt = parseInt(document.getElementById('f-indeks-spt').value) || 708;
+            const klasifikasi = document.getElementById('f-kode-klasifikasi').value;
+            const bln = document.getElementById('f-indeks-bulan').value;
+            const thn = document.getElementById('f-indeks-tahun').value;
+
+            formPetugasIndices.forEach((asnNo, idx) => {
+                const asn = getASN(asnNo);
+                const spdNum = `${klasifikasi}/${indeksSpt + idx + 1}/${bln}/${thn}`;
+
+                const row = document.createElement('div');
+                row.className = 'p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-sm';
+                
+                // Dropdown opsi seluruh ASN
+                let optionsHtml = '';
+                asnDatabase.forEach(a => {
+                    optionsHtml += `<option value="${a.no}" ${a.no === asn.no ? 'selected' : ''}>${a.no}. ${a.nama} (${a.jabatan})</option>`;
+                });
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1">
+                        <span class="w-7 h-7 rounded-lg bg-amber-400 text-[#0F294A] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                            ${idx + 1}
+                        </span>
+                        <div class="flex-1">
+                            <label class="block text-[10px] font-bold uppercase text-slate-400">Orang ke-${idx + 1} • No. SPD: <span class="font-mono text-blue-700">${spdNum}</span></label>
+                            <select onchange="changePetugasAsn(${idx}, this.value)" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-[#0F294A] bg-slate-50">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 lg:w-1/2">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NIP & Pangkat</span>
+                            <span class="font-mono font-semibold text-slate-700">${asn.nip}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Tingkat Perjadin</span>
+                            <span class="font-bold text-amber-700">Tingkat ${asn.tingkat} (${asn.pangkat})</span>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <span class="text-slate-400 block text-[10px]">Rek. Bank NTT Mbay</span>
+                            <span class="font-mono font-bold text-emerald-700">${asn.rekening}</span>
+                        </div>
+                    </div>
+                    ${formPetugasIndices.length > 1 ? `
+                        <button type="button" onclick="removePetugasRow(${idx})" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg text-xs font-bold cursor-pointer" title="Hapus Petugas">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(row);
+            });
+
+            updatePreviewNomor();
+        }
+
+        function addPetugasRow() {
+            // Pilih ASN berikutnya yang belum dipilih jika memungkinkan
+            const nextNo = (formPetugasIndices.length % asnDatabase.length) + 1;
+            formPetugasIndices.push(nextNo);
+            renderPetugasRows();
+        }
+
+        function removePetugasRow(idx) {
+            formPetugasIndices.splice(idx, 1);
+            renderPetugasRows();
+        }
+
+        function changePetugasAsn(idx, newAsnNo) {
+            formPetugasIndices[idx] = parseInt(newAsnNo);
+            renderPetugasRows();
+        }
+
+        function updatePreviewNomor() {
+            const klasifikasi = document.getElementById('f-kode-klasifikasi').value;
+            const indeksSpt = parseInt(document.getElementById('f-indeks-spt').value) || 708;
+            const bln = document.getElementById('f-indeks-bulan').value;
+            const thn = document.getElementById('f-indeks-tahun').value;
+
+            document.getElementById('preview-no-spt').textContent = `${klasifikasi}/${indeksSpt}/${bln}/${thn}`;
+            const startSpd = indeksSpt + 1;
+            const endSpd = indeksSpt + formPetugasIndices.length;
+            document.getElementById('preview-no-spd-range').textContent = `${startSpd} s/d ${endSpd}`;
+        }
+
+        function resetFormToSample() {
+            document.getElementById('f-indeks-spt').value = 715;
+            document.getElementById('f-indeks-bulan').value = "07";
+            document.getElementById('f-maksud').value = "Dalam Rangka Survey Geolistrik Air Tanah Tahap II";
+            document.getElementById('f-tujuan-1').value = "Desa Nggolombai";
+            document.getElementById('f-pejabat-jab-1').value = "Kepala Desa Nggolombai";
+            document.getElementById('f-pejabat-nama-1').value = "Yohanes Vianey";
+            document.getElementById('f-tujuan-2').value = "Desa Tendatoto";
+            document.getElementById('f-pejabat-jab-2').value = "Kepala Desa Tendatoto";
+            document.getElementById('f-pejabat-nama-2').value = "Albertus Dae";
+            formPetugasIndices = [6, 11, 7, 8, 12, 9];
+            renderPetugasRows();
+            showToast('Form diisi dengan 6 personel tim survei geolistrik!', 'info');
+        }
+
+        function handleSaveFullSPT(e) {
+            e.preventDefault();
+
+            const klasifikasi = document.getElementById('f-kode-klasifikasi').value;
+            const indeksSpt = parseInt(document.getElementById('f-indeks-spt').value);
+            const bln = document.getElementById('f-indeks-bulan').value;
+            const thn = document.getElementById('f-indeks-tahun').value;
+            const nomorSpt = `${klasifikasi}/${indeksSpt}/${bln}/${thn}`;
+
+            const lamaHari = parseInt(document.getElementById('f-lama').value);
+            const biayaHari = parseInt(document.getElementById('f-biaya-hari').value);
+            const transportPP = parseInt(document.getElementById('f-transport-pp').value);
+            const totalPerOrang = (lamaHari * biayaHari) + transportPP;
+
+            const tujuanList = [];
+            for (let i = 1; i <= 3; i++) {
+                const desa = document.getElementById(`f-tujuan-${i}`).value.trim();
+                if (desa) {
+                    tujuanList.push({
+                        desa: desa,
+                        jabatanPejabat: document.getElementById(`f-pejabat-jab-${i}`).value || "Kepala Desa / Camat",
+                        namaPejabat: document.getElementById(`f-pejabat-nama-${i}`).value || "...........................",
+                        nipPejabat: document.getElementById(`f-pejabat-nip-${i}`).value || "-"
+                    });
+                }
+            }
+
+            const petugasArr = formPetugasIndices.map((asnNo, idx) => ({
+                asnNo: asnNo,
+                nomorSpd: `${klasifikasi}/${indeksSpt + idx + 1}/${bln}/${thn}`,
+                bruto: totalPerOrang,
+                pfk: 0,
+                neto: totalPerOrang,
+                statusTx: "Pending"
+            }));
+
+            const newId = "spt-" + Date.now();
+            const newPackage = {
+                id: newId,
+                kodeKlasifikasi: klasifikasi,
+                indeksSpt: indeksSpt,
+                indeksBulan: bln,
+                indeksTahun: thn,
+                nomorSpt: nomorSpt,
+                maksud: document.getElementById('f-maksud').value,
+                tujuanList: tujuanList,
+                tempatBerangkat: "Mbay",
+                lamaHari: lamaHari,
+                tglBerangkat: formatPdfDate(document.getElementById('f-tgl-berangkat').value),
+                tglKembali: formatPdfDate(document.getElementById('f-tgl-kembali').value),
+                tglTtd: formatPdfDate(document.getElementById('f-tgl-ttd').value),
+                pejabatTtdKode: document.getElementById('f-pejabat-ttd').value,
+                alatAngkut: document.getElementById('f-alat-angkut').value,
+                bidang: document.getElementById('f-bidang').value,
+                kodeRekening: document.getElementById('f-kode-rekening').value,
+                kodeRup: document.getElementById('f-kode-rup').value || "-",
+                sumberDana: document.getElementById('f-sumber-dana').value,
+                biayaPerHari: biayaHari,
+                transportPP: transportPP,
+                statusBayar: "Pending Transfer",
+                petugas: petugasArr,
+                hasilLaporan: `Telah melaksanakan tugas ${document.getElementById('f-maksud').value} di ${tujuanList.map(t => t.desa).join(', ')}.\n1. Seluruh rangkaian kegiatan berjalan lancar sesuai target teknis lapangan.\n2. Data pengukuran dan koordinat lokasi terlampir.`,
+                usulSaran: "Hasil kegiatan lapangan agar segera ditindaklanjuti pada tahapan pelaksanaan berikutnya.",
+                visualDocs: [
+                    { caption: `Dokumentasi Lapangan - ${tujuanList[0]?.desa || 'Lokasi Tugas'}`, timestamp: `${document.getElementById('f-tgl-berangkat').value} 10:15`, coords: "-8.64132, 121.45596", color: "from-blue-800 to-indigo-900" },
+                    { caption: "Verifikasi Teknis Bersama Aparat Setempat", timestamp: `${document.getElementById('f-tgl-berangkat').value} 13:30`, coords: "-8.64210, 121.45720", color: "from-emerald-700 to-teal-900" }
+                ]
+            };
+
+            sptPackages.unshift(newPackage);
+            activeSptId = newId;
+            
+            // Naikkan nomor indeks untuk input berikutnya
+            document.getElementById('f-indeks-spt').value = indeksSpt + petugasArr.length + 1;
+            renderPetugasRows();
+            refreshGlobalSelector();
+            populateSpdPersonSelect();
+            renderDashboard();
+
+            showToast(`Berhasil membuat ${nomorSpt} beserta ${petugasArr.length} SPD, Laporan, Kwitansi & Daftar Bayar!`, 'success');
+            switchTab('dokumen-spt');
+        }
+
+        // =====================================================================
+        // KOMPONEN KOP SURAT RESMI PEMKAB NAGEKEO - DPUPR
+        // =====================================================================
+        function getKopSuratHTML() {
+            return `
+                <div class="border-b-4 border-double border-black pb-3 mb-5 flex items-center gap-4">
+                    <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center border-2 border-black rounded-lg p-1">
+                        <!-- Lambang Daerah Simbolis Kab. Nagekeo -->
+                        <svg viewBox="0 0 64 64" class="w-full h-full">
+                            <path d="M12 10 H52 V34 C52 46 32 56 32 56 C32 56 12 46 12 34 Z" fill="none" stroke="#000" stroke-width="3"/>
+                            <path d="M22 40 L32 20 L42 40 Z" fill="none" stroke="#000" stroke-width="2.5"/>
+                            <circle cx="32" cy="16" r="3" fill="#000"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 text-center">
+                        <p class="text-sm sm:text-base font-bold uppercase tracking-wide">PEMERINTAH KABUPATEN NAGEKEO</p>
+                        <p class="text-base sm:text-xl font-extrabold uppercase tracking-tight">DINAS PEKERJAAN UMUM DAN PENATAAN RUANG</p>
+                        <p class="text-xs italic">Kompleks Bendung Sutami - Telp. (0384) 21XXX - M B A Y</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getSignatureBlockHTML(pkg) {
+            const isSekdis = pkg.pejabatTtdKode === "2";
+            const jabatanTtd = isSekdis 
+                ? "a.n. Kepala Dinas Pekerjaan Umum dan Penataan Ruang<br>Sekretaris Dinas,"
+                : "Kepala Dinas Pekerjaan Umum<br>dan Penataan Ruang Kab. Nagekeo,";
+            const namaTtd = isSekdis ? "ANSELMUS MERE, SE" : "SYARIFUDIN IBRAHIM, ST";
+            const pangkatTtd = isSekdis ? "Pembina - IV/b" : "Pembina Utama Muda - IV/c";
+            const nipTtd = isSekdis ? "Nip. 19740413 200901 1 007" : "Nip. 19681102 199703 1 008";
+
+            return `
+                <div class="mt-8 flex justify-end">
+                    <div class="w-72 text-left">
+                        <p>Ditetapkan di : ${pkg.tempatBerangkat}</p>
+                        <p class="border-b border-black pb-1 mb-2">Pada Tanggal : ${pkg.tglTtd}</p>
+                        <p class="font-bold leading-snug">${jabatanTtd}</p>
+                        <div class="h-16 flex items-center">
+                            <span class="text-[10px] italic text-slate-400 border border-dashed border-slate-300 px-2 py-1 rounded">[Stempel & TTD Digital DPUPR Nagekeo]</span>
+                        </div>
+                        <p class="font-bold underline uppercase">${namaTtd}</p>
+                        <p>${pangkatTtd}</p>
+                        <p>${nipTtd}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // RENDER VIEW 4: DOKUMEN SPT & SPD (PAGE 4 - 11 PDF)
+        // =====================================================================
+        function setDocMode(mode) {
+            currentDocMode = mode;
+            ['spt', 'spd', 'visum'].forEach(m => {
+                const btn = document.getElementById(`btn-mode-${m}`);
+                if (m === mode) {
+                    btn.className = "px-4 py-2 rounded-xl bg-[#0F294A] text-white text-xs font-bold shadow cursor-pointer";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold cursor-pointer";
+                }
+            });
+
+            const personWrap = document.getElementById('spd-person-selector-wrap');
+            if (mode === 'spd') {
+                personWrap.classList.remove('hidden');
+                personWrap.classList.add('flex');
+            } else {
+                personWrap.classList.add('hidden');
+                personWrap.classList.remove('flex');
+            }
+
+            renderOfficialDocument();
+        }
+
+        function populateSpdPersonSelect() {
+            const pkg = getActiveSPT();
+            const sel = document.getElementById('spd-person-select');
+            sel.innerHTML = '';
+            pkg.petugas.forEach((p, idx) => {
+                const asn = getASN(p.asnNo);
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `SPD #${idx + 1}: ${asn.nama} (${p.nomorSpd})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function renderOfficialDocument() {
+            const pkg = getActiveSPT();
+            const container = document.getElementById('doc-spt-spd-paper');
+
+            if (currentDocMode === 'spt') {
+                // FORMAT SURAT PERINTAH TUGAS (SPT) HALAMAN 4 PDF
+                let penerimaRows = '';
+                pkg.petugas.forEach((p, idx) => {
+                    const asn = getASN(p.asnNo);
+                    penerimaRows += `
+                        <tr>
+                            <td class="w-8 font-bold">${idx + 1}).</td>
+                            <td class="w-24">Nama</td>
+                            <td class="w-4">:</td>
+                            <td class="font-bold">${asn.nama}</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>NIP.</td>
+                            <td>:</td>
+                            <td>${asn.nip}</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td class="pb-2">Jabatan</td>
+                            <td class="pb-2">:</td>
+                            <td class="pb-2">${asn.jabatan}</td>
+                        </tr>
+                    `;
+                });
+
+                container.innerHTML = `
+                    ${getKopSuratHTML()}
+                    <div class="text-center mb-5">
+                        <h3 class="text-base font-bold underline uppercase tracking-wider">SURAT PERINTAH TUGAS (SPT)</h3>
+                        <p class="font-bold">Nomor: ${pkg.nomorSpt}</p>
+                    </div>
+
+                    <table class="w-full mb-4">
+                        <tr>
+                            <td class="w-48 font-bold align-top py-1">1. Pejabat Pemberi Tugas</td>
+                            <td class="w-4 align-top py-1">:</td>
+                            <td class="py-1 font-bold">Pengguna Anggaran</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1">2. Penerima Tugas</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">
+                                <table class="w-full">${penerimaRows}</table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1">3. Maksud Perjalanan Dinas</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">${pkg.maksud}</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1">4. Alat Angkut yang Digunakan</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">${pkg.alatAngkut}</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1">5. a. Tempat Berangkat</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">${pkg.tempatBerangkat}</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1 pl-4">b. Tempat Tujuan</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1 font-bold">${pkg.tujuanList.map(t => t.desa).join('; ')}</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1">6. Lamanya Perjalanan Dinas</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">${pkg.lamaHari} (${pkg.lamaHari === 1 ? 'Satu' : pkg.lamaHari === 2 ? 'Dua' : pkg.lamaHari === 3 ? 'Tiga' : pkg.lamaHari}) Hari</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1 pl-4">a. Tanggal Berangkat</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">${pkg.tglBerangkat}</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold align-top py-1 pl-4">b. Tanggal Harus Kembali</td>
+                            <td class="align-top py-1">:</td>
+                            <td class="py-1">${pkg.tglKembali}</td>
+                        </tr>
+                    </table>
+
+                    ${getSignatureBlockHTML(pkg)}
+                `;
+            } else if (currentDocMode === 'spd') {
+                // FORMAT SURAT PERJALANAN DINAS (SPD) HALAMAN 5 - 10 PDF
+                const personIdx = parseInt(document.getElementById('spd-person-select').value) || 0;
+                const pet = pkg.petugas[personIdx] || pkg.petugas[0];
+                const asn = getASN(pet.asnNo);
+
+                container.innerHTML = `
+                    ${getKopSuratHTML()}
+                    <div class="flex justify-end mb-3 text-xs">
+                        <table>
+                            <tr><td class="w-24">Lembar Ke</td><td>: I</td></tr>
+                            <tr><td>Kode No.</td><td>: ${pkg.kodeKlasifikasi}</td></tr>
+                            <tr><td>Nomor</td><td class="font-bold">: ${pet.nomorSpd}</td></tr>
+                        </table>
+                    </div>
+                    <div class="text-center mb-4">
+                        <h3 class="text-base font-bold underline uppercase tracking-wider">SURAT PERJALANAN DINAS (SPD)</h3>
+                        <p class="font-bold">NOMOR : ${pet.nomorSpd}</p>
+                    </div>
+
+                    <table class="official-table text-[12px]">
+                        <tr>
+                            <td class="w-8 text-center">1.</td>
+                            <td class="w-5/12">Pejabat Pemberi Tugas</td>
+                            <td>Pengguna Anggaran</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">2.</td>
+                            <td>Nama / NIP Pegawai yang diperintahkan</td>
+                            <td><strong>${asn.nama}</strong><br>NIP. ${asn.nip}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">3.</td>
+                            <td>a. Pangkat dan Golongan<br>b. Jabatan / Instansi<br>c. Tingkat menurut perjalanan dinas</td>
+                            <td>a. ${asn.pangkat}<br>b. ${asn.jabatan}<br>c. <strong>${asn.tingkat}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">4.</td>
+                            <td>Maksud perjalanan dinas</td>
+                            <td>${pkg.maksud}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">5.</td>
+                            <td>Alat angkut yang dipergunakan</td>
+                            <td>${pkg.alatAngkut}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">6.</td>
+                            <td>a. Tempat berangkat<br>b. Tempat tujuan</td>
+                            <td>a. ${pkg.tempatBerangkat}<br>b. <strong>${pkg.tujuanList.map(t => t.desa).join(', ')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">7.</td>
+                            <td>a. Lamanya perjalanan dinas<br>b. Tanggal berangkat<br>c. Tanggal harus kembali</td>
+                            <td>a. ${pkg.lamaHari} Hari<br>b. ${pkg.tglBerangkat}<br>c. ${pkg.tglKembali}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">8.</td>
+                            <td>Pengikut : Nama</td>
+                            <td>Tanggal Lahir / Keterangan :<br>1. -<br>2. -</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">9.</td>
+                            <td>Pembebanan Anggaran<br>a. Instansi<br>b. Mata Anggaran / Kode Rekening</td>
+                            <td><br>a. DPA Dinas Pekerjaan Umum Dan Penataan Ruang<br>b. <strong>${pkg.kodeRekening}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">10.</td>
+                            <td>Keterangan lain-lain</td>
+                            <td>Sumber Dana: ${pkg.sumberDana}</td>
+                        </tr>
+                    </table>
+
+                    ${getSignatureBlockHTML(pkg)}
+                `;
+            } else {
+                // FORMAT LEMBAR VISUM PENGESAHAN TUJUAN (HALAMAN 11 PDF)
+                let visumBlocks = '';
+                pkg.tujuanList.forEach((t, i) => {
+                    visumBlocks += `
+                        <tr>
+                            <td class="w-1/2 p-3">
+                                <p><strong>${i === 0 ? 'II.' : i === 1 ? 'III.' : 'IV.'} Tiba di</strong> : ${t.desa}</p>
+                                <p><strong>Pada Tanggal</strong> : ${pkg.tglBerangkat}</p>
+                                <p class="mt-1 font-bold">${t.jabatanPejabat},</p>
+                                <div class="h-14"></div>
+                                <p class="font-bold underline">${t.namaPejabat}</p>
+                                <p>NIP. ${t.nipPejabat}</p>
+                            </td>
+                            <td class="w-1/2 p-3">
+                                <p><strong>Berangkat dari</strong> : ${t.desa}</p>
+                                <p><strong>Ke</strong> : ${pkg.tujuanList[i + 1] ? pkg.tujuanList[i + 1].desa : pkg.tempatBerangkat}</p>
+                                <p><strong>Pada Tanggal</strong> : ${pkg.tglKembali}</p>
+                                <p class="mt-1 font-bold">${t.jabatanPejabat},</p>
+                                <div class="h-12"></div>
+                                <p class="font-bold underline">${t.namaPejabat}</p>
+                                <p>NIP. ${t.nipPejabat}</p>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="text-center mb-4">
+                        <h3 class="text-sm font-bold uppercase underline">LEMBAR BELAKANG SPD (VISUM PENGESAHAN PEJABAT TUJUAN)</h3>
+                        <p class="text-xs">Lampiran SPT Nomor: ${pkg.nomorSpt}</p>
+                    </div>
+                    <table class="official-table text-[12px]">
+                        <tr>
+                            <td class="w-1/2 p-3"></td>
+                            <td class="w-1/2 p-3">
+                                <p><strong>I. Berangkat dari</strong> : ${pkg.tempatBerangkat}</p>
+                                <p><strong>Ke</strong> : ${pkg.tujuanList[0]?.desa || '-'}</p>
+                                <p><strong>Pada Tanggal</strong> : ${pkg.tglBerangkat}</p>
+                                <p class="mt-1 font-bold">Kepala Dinas Pekerjaan Umum<br>dan Penataan Ruang Kab. Nagekeo,</p>
+                                <div class="h-14"></div>
+                                <p class="font-bold underline">SYARIFUDIN IBRAHIM, ST</p>
+                                <p>Pembina Utama Muda - IV/c</p>
+                                <p>Nip. 19681102 199703 1 008</p>
+                            </td>
+                        </tr>
+                        ${visumBlocks}
+                        <tr>
+                            <td class="p-3">
+                                <p><strong>V. Tiba kembali di</strong> : ${pkg.tempatBerangkat}</p>
+                                <p><strong>Pada Tanggal</strong> : ${pkg.tglKembali}</p>
+                                <p class="mt-1 font-bold">Pejabat Pembuat Komitmen / PA,</p>
+                                <div class="h-14"></div>
+                                <p class="font-bold underline">SYARIFUDIN IBRAHIM, ST</p>
+                                <p>Nip. 19681102 199703 1 008</p>
+                            </td>
+                            <td class="p-3">
+                                <p class="text-[11px] italic">Telah diperiksa, dengan keterangan bahwa perjalanan tersebut di atas benar dilakukan atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.</p>
+                                <p class="mt-2 font-bold">Pengguna Anggaran,</p>
+                                <div class="h-12"></div>
+                                <p class="font-bold underline">SYARIFUDIN IBRAHIM, ST</p>
+                                <p>Nip. 19681102 199703 1 008</p>
+                            </td>
+                        </tr>
+                    </table>
+                `;
+            }
+        }
+
+        // =====================================================================
+        // RENDER VIEW 5: LAPORAN PERJALANAN DINAS & DATA VISUAL (PAGE 12-13 PDF)
+        // =====================================================================
+        function renderLaporanDocument() {
+            const pkg = getActiveSPT();
+            document.getElementById('edit-hasil-laporan').value = pkg.hasilLaporan;
+            document.getElementById('edit-usul-laporan').value = pkg.usulSaran;
+
+            const firstAsn = getASN(pkg.petugas[0].asnNo);
+
+            // Daftar Checkbox SPD terlampir (Persis Halaman 12 PDF)
+            let spdCheckboxes = '';
+            pkg.petugas.forEach(p => {
+                const asn = getASN(p.asnNo);
+                spdCheckboxes += `
+                    <div class="mb-1.5">
+                        <p>&#9745; <strong>NOMOR : ${p.nomorSpd}</strong></p>
+                        <p class="pl-5">Tanggal : ${pkg.tglTtd} &nbsp;&nbsp; a.n. <strong>${asn.nama}</strong></p>
+                    </div>
+                `;
+            });
+
+            // Daftar Tanda Tangan Pelaksana Tugas
+            let pelaksanaSigns = '';
+            pkg.petugas.forEach((p, idx) => {
+                const asn = getASN(p.asnNo);
+                pelaksanaSigns += `
+                    <tr>
+                        <td class="py-2 w-8">${idx + 1}.</td>
+                        <td class="py-2"><strong>${asn.nama}</strong><br>NIP. ${asn.nip}</td>
+                        <td class="py-2 w-48 border-b border-dotted border-black text-right text-[11px] text-slate-400">(${idx + 1}) ..........................</td>
+                    </tr>
+                `;
+            });
+
+            // Galeri Visual Lapangan (Page 13 PDF)
+            let visualCards = '';
+            pkg.visualDocs.forEach((v, i) => {
+                visualCards += `
+                    <div class="border border-black rounded overflow-hidden">
+                        <div class="h-40 bg-gradient-to-br ${v.color} text-white p-3 flex flex-col justify-between relative">
+                            <div class="flex justify-between items-start text-[10px] font-sans">
+                                <span class="bg-black/50 px-2 py-0.5 rounded font-bold">FOTO LAPANGAN #${i + 1}</span>
+                                <span class="bg-amber-400 text-black px-2 py-0.5 rounded font-bold">GPS TERVERIFIKASI</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <i class="fa-solid fa-compass text-3xl text-amber-300/80 mb-1"></i>
+                                <p class="text-xs font-sans font-bold">${v.caption}</p>
+                            </div>
+                            <div class="bg-black/60 px-2 py-1 rounded text-[10px] font-mono w-fit">
+                                ${v.timestamp}<br>${v.coords}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('doc-laporan-paper').innerHTML = `
+                ${getKopSuratHTML()}
+                <div class="text-center mb-5">
+                    <h3 class="text-base font-bold underline uppercase tracking-wider">LAPORAN PERJALANAN DINAS</h3>
+                </div>
+
+                <table class="w-full mb-4 text-[13px]">
+                    <tr>
+                        <td class="w-6 font-bold align-top py-1">1.</td>
+                        <td class="w-48 font-bold align-top py-1">SURAT PERINTAH TUGAS (SPT)</td>
+                        <td class="w-4 align-top py-1">:</td>
+                        <td class="py-1">
+                            Nomor: <strong>${pkg.nomorSpt}</strong><br>
+                            Tanggal: ${pkg.tglTtd} &nbsp; a.n. <strong>${firstAsn.nama}${pkg.petugas.length > 1 ? ', dkk' : ''}</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold align-top py-1"></td>
+                        <td class="font-bold align-top py-1">SURAT PERJALANAN DINAS (SPD)</td>
+                        <td class="align-top py-1">:</td>
+                        <td class="py-1">${spdCheckboxes}</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold align-top py-1">2.</td>
+                        <td class="font-bold align-top py-1">Maksud Perjalanan</td>
+                        <td class="align-top py-1">:</td>
+                        <td class="py-1">${pkg.maksud}</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold align-top py-1">3.</td>
+                        <td class="font-bold align-top py-1">Tempat Tujuan</td>
+                        <td class="align-top py-1">:</td>
+                        <td class="py-1 font-bold">${pkg.tujuanList.map(t => t.desa).join(', ')}</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold align-top py-1">4.</td>
+                        <td class="font-bold align-top py-1">Lama Perjalanan<br><span class="font-normal pl-3">a. Tanggal Berangkat</span><br><span class="font-normal pl-3">b. Tanggal Tiba</span></td>
+                        <td class="align-top py-1">:<br>:<br>:</td>
+                        <td class="py-1">${pkg.lamaHari} Hari<br>${pkg.tglBerangkat}<br>${pkg.tglKembali}</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold align-top py-1">5.</td>
+                        <td class="font-bold align-top py-1">Hasil Perjalanan Dinas</td>
+                        <td class="align-top py-1">:</td>
+                        <td class="py-1 whitespace-pre-line text-justify">${pkg.hasilLaporan}</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold align-top py-1">6.</td>
+                        <td class="font-bold align-top py-1">Usul / Saran</td>
+                        <td class="align-top py-1">:</td>
+                        <td class="py-1 whitespace-pre-line">${pkg.usulSaran}</td>
+                    </tr>
+                </table>
+
+                <p class="mt-4 mb-4">Demikian laporan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+
+                <div class="flex justify-end mb-2">
+                    <div class="w-72">
+                        <p>${pkg.tempatBerangkat}, ${pkg.tglKembali}</p>
+                        <p class="font-bold">Yang melaksanakan tugas,</p>
+                    </div>
+                </div>
+                <table class="w-full max-w-xl ml-auto mb-8">${pelaksanaSigns}</table>
+
+                <!-- Lampiran Halaman 13 PDF: Data Visual Lapangan -->
+                <div class="pt-5 border-t-2 border-black">
+                    <h4 class="font-bold uppercase text-center underline mb-3">DATA VISUAL / DOKUMENTASI LAPANGAN</h4>
+                    <p class="text-center text-xs mb-3">${pkg.maksud}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${visualCards}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLaporanContent() {
+            const pkg = getActiveSPT();
+            pkg.hasilLaporan = document.getElementById('edit-hasil-laporan').value;
+            pkg.usulSaran = document.getElementById('edit-usul-laporan').value;
+            renderLaporanDocument();
+            showToast('Perubahan uraian hasil & saran laporan disimpan!', 'success');
+        }
+
+        // =====================================================================
+        // RENDER VIEW 6: TANDA BUKTI PEMBAYARAN / KWITANSI (PAGE 14 PDF)
+        // =====================================================================
+        function renderKwitansiDocument() {
+            const pkg = getActiveSPT();
+            const firstAsn = getASN(pkg.petugas[0].asnNo);
+            const grandTotal = pkg.petugas.reduce((acc, p) => acc + p.bruto, 0);
+
+            let rowsHtml = '';
+            pkg.petugas.forEach((p, idx) => {
+                const asn = getASN(p.asnNo);
+                rowsHtml += `
+                    <tr>
+                        <td class="text-center">${idx + 1}.</td>
+                        <td class="font-mono text-[10px]">${idx === 0 ? pkg.kodeRekening : ''}</td>
+                        <td class="font-bold">${asn.nama}</td>
+                        <td>${asn.pangkat}</td>
+                        <td class="font-mono text-[10px]">SPD: ${p.nomorSpd}<br>SPT: ${pkg.nomorSpt}</td>
+                        <td class="text-center">${pkg.lamaHari}</td>
+                        <td class="text-right">Rp ${formatRp(pkg.biayaPerHari)}</td>
+                        <td class="text-right">Rp ${formatRp(pkg.transportPP)}</td>
+                        <td class="text-right font-bold">Rp ${formatRp(p.bruto)}</td>
+                        <td class="w-24 text-[10px] text-slate-400">${idx + 1}...........</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('doc-kwitansi-paper').innerHTML = `
+                <div class="flex justify-between items-start border-b-2 border-black pb-2 mb-3">
+                    <div>
+                        <p class="font-bold text-sm uppercase">PEMERINTAH KABUPATEN NAGEKEO</p>
+                        <p class="font-extrabold text-base uppercase underline">TANDA BUKTI PEMBAYARAN</p>
+                        <p class="text-xs">NOMOR BUKTI : ......... / TBP-DPUPR / ${pkg.indeksBulan} / ${pkg.indeksTahun}</p>
+                    </div>
+                    <div class="text-right text-[11px]">
+                        <p>Lembaran Asli</p>
+                        <p>Salinan 1 & 2</p>
+                    </div>
+                </div>
+
+                <table class="w-full mb-3 text-xs">
+                    <tr>
+                        <td class="w-44 py-0.5">a. Bendahara Pengeluaran</td>
+                        <td class="w-3">:</td>
+                        <td class="font-bold">DINAS PEKERJAAN UMUM DAN PENATAAN RUANG KABUPATEN NAGEKEO</td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5">b. Telah Mengeluarkan Uang Sebesar</td>
+                        <td>:</td>
+                        <td class="font-extrabold text-sm">Rp ${formatRp(grandTotal)}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5">c. Kepada Nama / Alamat</td>
+                        <td>:</td>
+                        <td><strong>${firstAsn.nama}${pkg.petugas.length > 1 ? ' dkk' : ''}</strong> — ${pkg.tempatBerangkat}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-0.5 align-top">d. Sebagai Pembayaran</td>
+                        <td class="align-top">:</td>
+                        <td>Perjalanan Dinas Bidang <strong>${pkg.bidang}</strong>. ${pkg.maksud}, a.n. <strong>${firstAsn.nama}${pkg.petugas.length > 1 ? ' dkk' : ''}</strong>, sesuai SPT dan SPPD terlampir pada tanggal ${pkg.tglBerangkat} s/d ${pkg.tglKembali}, Sumber Dana: ${pkg.sumberDana}.</td>
+                    </tr>
+                </table>
+
+                <table class="official-table text-[11px] mb-4">
+                    <thead>
+                        <tr class="bg-slate-100 text-center font-bold">
+                            <th>NO</th>
+                            <th>KODE REKENING</th>
+                            <th>NAMA</th>
+                            <th>PANGKAT/GOL</th>
+                            <th>NOMOR SPD & SPT</th>
+                            <th>JML HARI</th>
+                            <th>BIAYA / HARI (Rp)</th>
+                            <th>TRANSPORT PP (Rp)</th>
+                            <th>TOTAL JML (Rp)</th>
+                            <th>TANDA TANGAN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                        <tr class="font-bold bg-slate-50">
+                            <td colspan="8" class="text-right uppercase">Jumlah Total Pengeluaran</td>
+                            <td class="text-right">Rp ${formatRp(grandTotal)}</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="grid grid-cols-2 gap-8 mt-6 text-xs">
+                    <div class="text-center">
+                        <p>Mengetahui / Menyetujui,</p>
+                        <p class="font-bold">Pengguna Anggaran,</p>
+                        <div class="h-16"></div>
+                        <p class="font-bold underline">SYARIFUDIN IBRAHIM, ST</p>
+                        <p>Nip. 19681102 199703 1 008</p>
+                    </div>
+                    <div class="text-center">
+                        <p>${pkg.tempatBerangkat}, ........................ ${pkg.indeksTahun}</p>
+                        <p class="font-bold">Bendahara Pengeluaran,</p>
+                        <div class="h-16"></div>
+                        <p class="font-bold underline">FLORENTINA WONGA</p>
+                        <p>Nip. 19780822 200312 2 006</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // RENDER VIEW 7: DAFTAR BAYAR KOLEKTIF BANK NTT (PAGE 15 PDF)
+        // =====================================================================
+        function renderDaftarBayarDocument() {
+            const pkg = getActiveSPT();
+            const totalBruto = pkg.petugas.reduce((acc, p) => acc + p.bruto, 0);
+            const totalNeto = pkg.petugas.reduce((acc, p) => acc + p.neto, 0);
+
+            let rowsHtml = '';
+            pkg.petugas.forEach((p, idx) => {
+                const asn = getASN(p.asnNo);
+                const isPaid = p.statusTx === 'Berhasil';
+                rowsHtml += `
+                    <tr>
+                        <td class="text-center">${idx + 1}</td>
+                        <td class="whitespace-nowrap">${pkg.tglBerangkat}</td>
+                        <td class="font-bold">${asn.nama}</td>
+                        <td class="text-right">Rp ${formatRp(p.bruto)}</td>
+                        <td class="text-right">Rp ${formatRp(p.pfk)}</td>
+                        <td class="text-right font-bold">Rp ${formatRp(p.neto)}</td>
+                        <td class="font-mono font-bold">${asn.rekening}</td>
+                        <td>${asn.bank}</td>
+                        <td class="text-center">
+                            <button onclick="toggleTxStatus(${idx})" class="px-2 py-0.5 rounded text-[10px] font-sans font-bold cursor-pointer ${isPaid ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">
+                                ${isPaid ? 'TERTRANSFER' : 'PENDING'}
+                            </button>
+                        </td>
+                        <td class="w-20 text-[10px] text-slate-400">${idx + 1}.......</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('doc-daftar-bayar-paper').innerHTML = `
+                <div class="text-center border-b-2 border-black pb-3 mb-4">
+                    <p class="font-bold text-sm uppercase">PEMERINTAH KABUPATEN NAGEKEO</p>
+                    <p class="font-extrabold text-base uppercase">DINAS PEKERJAAN UMUM DAN PENATAAN RUANG</p>
+                    <p class="text-xs">JL. IR. SUTAMI - MBAY</p>
+                    <h3 class="font-bold text-sm uppercase underline mt-3">PEMBAYARAN KOLEKTIF</h3>
+                    <p class="text-xs font-bold mt-0.5">PEMBAYARAN PERJALANAN DINAS BIDANG ${pkg.bidang.toUpperCase()}, KEGIATAN PADA TANGGAL ${pkg.tglBerangkat.toUpperCase()} S/D ${pkg.tglKembali.toUpperCase()}</p>
+                </div>
+
+                <table class="official-table text-[11px] mb-4">
+                    <thead>
+                        <tr class="bg-slate-100 text-center font-bold">
+                            <th>NO</th>
+                            <th>TANGGAL</th>
+                            <th>NAMA PENERIMA</th>
+                            <th>BRUTO</th>
+                            <th>POTONGAN PFK</th>
+                            <th>NETO</th>
+                            <th>NO. REKENING</th>
+                            <th>BANK</th>
+                            <th>STATUS TRANSAKSI</th>
+                            <th>TANDA TERIMA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                        <tr class="font-bold bg-slate-50">
+                            <td colspan="3" class="text-right uppercase">Total Pembayaran Kolektif</td>
+                            <td class="text-right">Rp ${formatRp(totalBruto)}</td>
+                            <td class="text-right">Rp 0,00</td>
+                            <td class="text-right">Rp ${formatRp(totalNeto)}</td>
+                            <td colspan="4"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="grid grid-cols-2 gap-8 mt-6 text-xs">
+                    <div class="text-center">
+                        <p>Menyetujui,</p>
+                        <p class="font-bold">Pengguna Anggaran<br>Dinas PUPR Kab. Nagekeo,</p>
+                        <div class="h-16"></div>
+                        <p class="font-bold underline">SYARIFUDIN IBRAHIM, ST</p>
+                        <p>Nip. 19681102 199703 1 008</p>
+                    </div>
+                    <div class="text-center">
+                        <p>${pkg.tempatBerangkat}, ........................ ${pkg.indeksTahun}</p>
+                        <p class="font-bold">Bendahara Pengeluaran,</p>
+                        <div class="h-16"></div>
+                        <p class="font-bold underline">FLORENTINA WONGA</p>
+                        <p>Nip. 19780822 200312 2 006</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTxStatus(personIdx) {
+            const pkg = getActiveSPT();
+            const current = pkg.petugas[personIdx].statusTx;
+            pkg.petugas[personIdx].statusTx = current === 'Berhasil' ? 'Pending' : 'Berhasil';
+            renderDaftarBayarDocument();
+            showToast('Status transaksi transfer Bank NTT diperbarui!', 'info');
+        }
+
+        function markAllPaid() {
+            const pkg = getActiveSPT();
+            pkg.petugas.forEach(p => p.statusTx = 'Berhasil');
+            pkg.statusBayar = 'Lunas Transfer';
+            renderDaftarBayarDocument();
+            renderDashboard();
+            showToast('Seluruh penerima pada Daftar Bayar Kolektif ditandai TERTRANSFER!', 'success');
+        }
+
+        // =====================================================================
+        // UTILITAS CETAK & TOAST NOTIFICATION
+        // =====================================================================
+        function printCurrentDocument(elementId) {
+            const target = document.getElementById(elementId);
+            // Tandai elemen sementara sebagai #print-area untuk CSS @media print
+            const prevId = target.id;
+            target.id = 'print-area';
+            window.print();
+            target.id = prevId;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'success' ? 'border-emerald-400' : 'border-amber-400';
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>' 
+                : '<i class="fa-solid fa-circle-info text-amber-400 text-base"></i>';
+
+            toast.className = `bg-[#0F294A] border-l-4 ${borderClass} text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-semibold pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =====================================================================
+        // INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+        // =====================================================================
+        window.onload = function() {
+            refreshGlobalSelector();
+            populateSpdPersonSelect();
+            renderDashboard();
+            renderASNTable();
+            renderPetugasRows();
+            renderOfficialDocument();
+            renderLaporanDocument();
+            renderKwitansiDocument();
+            renderDaftarBayarDocument();
+            initBidangChart();
+        };
+    </script>
+</body>
+</html>
