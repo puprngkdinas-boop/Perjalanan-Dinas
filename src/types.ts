@@ -36,6 +36,16 @@ export interface VisualDocItem {
   imageUrl?: string; // Optional user-uploaded data URL
 }
 
+export interface DPABudgetItem {
+  id: string;
+  tahun: string;
+  bidang: string;
+  namaSubKegiatan: string;
+  kodeRekening: string;
+  sumberDana: string;
+  paguAnggaran: number;
+}
+
 export interface SPTPackage {
   id: string;
   kodeKlasifikasi: string;
@@ -50,6 +60,9 @@ export interface SPTPackage {
   tglBerangkat: string;
   tglKembali: string;
   tglTtd: string;
+  tglBerangkatIso?: string;
+  tglKembaliIso?: string;
+  tglTtdIso?: string;
   pejabatTtdKode: '1' | '2'; // 1 = Kadis, 2 = Sekretaris
   alatAngkut: string;
   bidang: string;
@@ -69,6 +82,8 @@ export type ActiveMenuTab =
   | 'dashboard'
   | 'asn'
   | 'input-sppd'
+  | 'rekap-perjadin'
+  | 'kontrol-dpa'
   | 'dokumen-spt'
   | 'laporan-visual'
   | 'kwitansi'

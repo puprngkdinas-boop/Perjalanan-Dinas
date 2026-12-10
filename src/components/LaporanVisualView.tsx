@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Printer, Compass, ImagePlus, Trash2 } from 'lucide-react';
+import { Printer, Compass, ImagePlus, Trash2, FilePenLine } from 'lucide-react';
 import { ASNEmployee, SPTPackage, VisualDocItem } from '../types';
 import { getASNByNo } from '../utils/formatters';
 import { OfficialKopSurat } from './OfficialKopSurat';
@@ -13,12 +13,14 @@ interface LaporanVisualViewProps {
     usulSaran: string,
     visualDocs: VisualDocItem[]
   ) => void;
+  onEditPackage: (pkg: SPTPackage) => void;
 }
 
 export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
   pkg,
   asnDatabase,
   onUpdateLaporan,
+  onEditPackage,
 }) => {
   const [hasil, setHasil] = useState(pkg.hasilLaporan);
   const [usul, setUsul] = useState(pkg.usulSaran);
@@ -36,6 +38,18 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
     setHasil(nextHasil);
     setUsul(nextUsul);
     onUpdateLaporan(pkg.id, nextHasil, nextUsul, visualDocs);
+  };
+
+  const handleUpdateVisualField = (
+    idx: number,
+    field: 'caption' | 'timestamp' | 'coords',
+    value: string
+  ) => {
+    const nextDocs = visualDocs.map((item, i) =>
+      i === idx ? { ...item, [field]: value } : item
+    );
+    setVisualDocs(nextDocs);
+    onUpdateLaporan(pkg.id, hasil, usul, nextDocs);
   };
 
   const handleUploadPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,11 +97,19 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
               Editor & Pratinjau Laporan Perjalanan Dinas & Data Visual
             </h2>
             <p className="text-xs text-slate-500">
-              Checkbox SPT/SPD terlampir, Hasil Koordinat GPS, dan Foto Dokumentasi Lapangan
+              Nomor SPT, {pkg.petugas.length} SPD terlampir, tujuan & tanggal otomatis sinkron dengan isian SPT/SPD.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onEditPackage(pkg)}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <FilePenLine className="w-3.5 h-3.5" />
+              <span>Edit Isian SPT</span>
+            </button>
             <label className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow flex items-center gap-1.5 cursor-pointer">
               <ImagePlus className="w-3.5 h-3.5" />
               <span>Unggah Foto Lapangan</span>
@@ -134,6 +156,63 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
             />
           </div>
         </div>
+
+        {/* Editor Keterangan & Koordinat Data Visual */}
+        {visualDocs.length > 0 && (
+          <div className="pt-2 border-t border-slate-100">
+            <p className="text-[11px] font-bold text-slate-600 mb-2">
+              Sesuaikan Keterangan, Waktu & Koordinat GPS Foto Dokumentasi:
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {visualDocs.map((v, i) => (
+                <div
+                  key={i}
+                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-[11px]"
+                >
+                  <div className="flex items-center justify-between font-bold text-[#0F294A]">
+                    <span>Dokumentasi #{i + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveVisual(i)}
+                      className="text-rose-600 hover:underline cursor-pointer text-[10px]"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={v.caption}
+                    onChange={(e) =>
+                      handleUpdateVisualField(i, 'caption', e.target.value)
+                    }
+                    placeholder="Keterangan foto"
+                    className="w-full px-2 py-1 rounded border border-slate-300 bg-white text-[11px]"
+                  />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      type="text"
+                      value={v.timestamp}
+                      onChange={(e) =>
+                        handleUpdateVisualField(i, 'timestamp', e.target.value)
+                      }
+                      placeholder="Tanggal & Jam"
+                      className="w-full px-2 py-1 rounded border border-slate-300 bg-white font-mono text-[10px]"
+                    />
+                    <input
+                      type="text"
+                      value={v.coords}
+                      onChange={(e) =>
+                        handleUpdateVisualField(i, 'coords', e.target.value)
+                      }
+                      placeholder="Koordinat GPS"
+                      className="w-full px-2 py-1 rounded border border-slate-300 bg-white font-mono text-[10px]"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Pratinjau Kertas Resmi Laporan Perjalanan Dinas + Lampiran Visual */}

@@ -11,13 +11,15 @@ interface HeaderProps {
 }
 
 const TAB_TITLES: Record<ActiveMenuTab, string> = {
-  dashboard: '1. Dashboard Utama',
+  dashboard: '1. Dashboard Utama & Kontrol DPA',
   asn: '2. Data Master ASN & Rekening Bank NTT',
   'input-sppd': '3. Input Isian SPT & SPPD (Format Resmi)',
-  'dokumen-spt': '4. Pratinjau & Cetak Dokumen SPT / SPD',
-  'laporan-visual': '5. Laporan Perjalanan Dinas & Data Visual',
-  kwitansi: '6. Tanda Bukti Pembayaran (Kwitansi)',
-  'daftar-bayar': '7. Daftar Pembayaran Kolektif (Bank NTT)',
+  'rekap-perjadin': '4. Rekapan Masing-Masing Perjalanan Dinas',
+  'kontrol-dpa': '5. Kontrol Anggaran & Sisa Pagu DPA 2026',
+  'dokumen-spt': '6. Pratinjau & Cetak Dokumen SPT / SPD',
+  'laporan-visual': '7. Laporan Perjalanan Dinas & Data Visual',
+  kwitansi: '8. Tanda Bukti Pembayaran (Kwitansi)',
+  'daftar-bayar': '9. Daftar Pembayaran Kolektif (Bank NTT)',
 };
 
 export const Header: React.FC<HeaderProps> = ({

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCheck, Printer } from 'lucide-react';
+import { CheckCheck, Printer, FilePenLine } from 'lucide-react';
 import { ASNEmployee, SPTPackage } from '../types';
 import { formatRp, getASNByNo } from '../utils/formatters';
 
@@ -8,6 +8,7 @@ interface DaftarBayarViewProps {
   asnDatabase: ASNEmployee[];
   onToggleTxStatus: (pkgId: string, personIdx: number) => void;
   onMarkAllPaid: (pkgId: string) => void;
+  onEditPackage: (pkg: SPTPackage) => void;
 }
 
 export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
@@ -15,6 +16,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
   asnDatabase,
   onToggleTxStatus,
   onMarkAllPaid,
+  onEditPackage,
 }) => {
   const totalBruto = pkg.petugas.reduce((acc, p) => acc + p.bruto, 0);
   const totalPfk = pkg.petugas.reduce((acc, p) => acc + p.pfk, 0);
@@ -28,10 +30,18 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
             Daftar Pembayaran Kolektif (Transfer Bank NTT Cab. Mbay)
           </h2>
           <p className="text-xs text-slate-500">
-            Terhubung otomatis dengan Nomor Rekening ASN & Nominal Kwitansi
+            Tersinkron otomatis dengan {pkg.petugas.length} Nomor Rekening ASN, SPT {pkg.nomorSpt}, & Nominal Kwitansi
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onEditPackage(pkg)}
+            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          >
+            <FilePenLine className="w-3.5 h-3.5" />
+            <span>Edit Isian SPT</span>
+          </button>
           <button
             type="button"
             onClick={() => onMarkAllPaid(pkg.id)}
@@ -67,6 +77,9 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
             PEMBAYARAN PERJALANAN DINAS BIDANG {pkg.bidang.toUpperCase()}, KEGIATAN PADA TANGGAL{' '}
             {pkg.tglBerangkat.toUpperCase()} S/D {pkg.tglKembali.toUpperCase()}
           </p>
+          <p className="text-[11px] font-mono mt-0.5">
+            SPT: {pkg.nomorSpt} · Kode Rekening DPA: {pkg.kodeRekening}
+          </p>
         </div>
 
         <table className="official-table text-[11px] mb-4">
@@ -93,9 +106,15 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
                   <td className="text-center">{idx + 1}</td>
                   <td className="whitespace-nowrap">{pkg.tglBerangkat}</td>
                   <td className="font-bold">{asn.nama}</td>
-                  <td className="text-right">Rp {formatRp(p.bruto)}</td>
-                  <td className="text-right">Rp {formatRp(p.pfk)}</td>
-                  <td className="text-right font-bold">Rp {formatRp(p.neto)}</td>
+                  <td className="text-right tabular-nums">
+                    Rp {formatRp(p.bruto)}
+                  </td>
+                  <td className="text-right tabular-nums">
+                    Rp {formatRp(p.pfk)}
+                  </td>
+                  <td className="text-right font-bold tabular-nums">
+                    Rp {formatRp(p.neto)}
+                  </td>
                   <td className="font-mono font-bold">{asn.rekening}</td>
                   <td>{asn.bank}</td>
                   <td className="text-center">
@@ -119,11 +138,17 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
             })}
             <tr className="font-bold bg-slate-50">
               <td colSpan={3} className="text-right uppercase">
-                Total Pembayaran Kolektif
+                Total Pembayaran Kolektif ({pkg.petugas.length} Org)
               </td>
-              <td className="text-right">Rp {formatRp(totalBruto)}</td>
-              <td className="text-right">Rp {formatRp(totalPfk)}</td>
-              <td className="text-right">Rp {formatRp(totalNeto)}</td>
+              <td className="text-right tabular-nums">
+                Rp {formatRp(totalBruto)}
+              </td>
+              <td className="text-right tabular-nums">
+                Rp {formatRp(totalPfk)}
+              </td>
+              <td className="text-right tabular-nums">
+                Rp {formatRp(totalNeto)}
+              </td>
               <td colSpan={4} />
             </tr>
           </tbody>
@@ -143,7 +168,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
           </div>
           <div className="text-center">
             <p>
-              {pkg.tempatBerangkat}, ........................ {pkg.indeksTahun}
+              {pkg.tempatBerangkat}, {pkg.tglKembali}
             </p>
             <p className="font-bold">Bendahara Pengeluaran,</p>
             <div className="h-16" />

@@ -1,16 +1,18 @@
 import React from 'react';
-import { Printer } from 'lucide-react';
+import { Printer, FilePenLine } from 'lucide-react';
 import { ASNEmployee, SPTPackage } from '../types';
 import { formatRp, getASNByNo, terbilang } from '../utils/formatters';
 
 interface KwitansiViewProps {
   pkg: SPTPackage;
   asnDatabase: ASNEmployee[];
+  onEditPackage: (pkg: SPTPackage) => void;
 }
 
 export const KwitansiView: React.FC<KwitansiViewProps> = ({
   pkg,
   asnDatabase,
+  onEditPackage,
 }) => {
   const firstAsn = getASNByNo(asnDatabase, pkg.petugas[0]?.asnNo || 1);
   const grandTotal = pkg.petugas.reduce((acc, p) => acc + p.bruto, 0);
@@ -23,17 +25,27 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
             Tanda Bukti Pembayaran (Kwitansi Perjalanan Dinas)
           </h2>
           <p className="text-xs text-slate-500">
-            Rincian Kode Rekening, Biaya/Hari, Transport PP, dan Tanda Tangan PA & Bendahara
+            Tersinkron otomatis dengan {pkg.petugas.length} personel SPD, {pkg.lamaHari} hari dinas, dan Kode Rekening {pkg.kodeRekening}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer"
-        >
-          <Printer className="w-3.5 h-3.5" />
-          <span>Cetak Kwitansi Resmi</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onEditPackage(pkg)}
+            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          >
+            <FilePenLine className="w-3.5 h-3.5" />
+            <span>Edit Isian SPT</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Cetak Kwitansi Resmi</span>
+          </button>
+        </div>
       </div>
 
       <div className="official-paper print-container max-w-5xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12px] leading-snug">
@@ -68,7 +80,7 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
             <tr>
               <td className="py-0.5">b. Telah Mengeluarkan Uang Sebesar</td>
               <td>:</td>
-              <td className="font-extrabold text-sm">
+              <td className="font-extrabold text-sm tabular-nums">
                 Rp {formatRp(grandTotal)}{' '}
                 <span className="font-normal italic text-xs ml-2">
                   ({terbilang(grandTotal)})
@@ -91,13 +103,16 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
               <td className="align-top">:</td>
               <td>
                 Perjalanan Dinas Bidang <strong>{pkg.bidang}</strong>.{' '}
-                {pkg.maksud}, a.n.{' '}
+                {pkg.maksud} di{' '}
+                <strong>{pkg.tujuanList.map((t) => t.desa).join(', ')}</strong>,
+                a.n.{' '}
                 <strong>
                   {firstAsn.nama}
-                  {pkg.petugas.length > 1 ? ' dkk' : ''}
+                  {pkg.petugas.length > 1 ? ` dkk (${pkg.petugas.length} Org)` : ''}
                 </strong>
                 , sesuai SPT dan SPPD terlampir pada tanggal {pkg.tglBerangkat}{' '}
-                s/d {pkg.tglKembali}, Sumber Dana: {pkg.sumberDana}.
+                s/d {pkg.tglKembali}, Sumber Dana: {pkg.sumberDana} (Kode RUP:{' '}
+                {pkg.kodeRup || '-'}).
               </td>
             </tr>
           </tbody>
@@ -134,10 +149,16 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
                     <br />
                     SPT: {pkg.nomorSpt}
                   </td>
-                  <td className="text-center">{pkg.lamaHari}</td>
-                  <td className="text-right">Rp {formatRp(pkg.biayaPerHari)}</td>
-                  <td className="text-right">Rp {formatRp(pkg.transportPP)}</td>
-                  <td className="text-right font-bold">Rp {formatRp(p.bruto)}</td>
+                  <td className="text-center tabular-nums">{pkg.lamaHari}</td>
+                  <td className="text-right tabular-nums">
+                    Rp {formatRp(pkg.biayaPerHari)}
+                  </td>
+                  <td className="text-right tabular-nums">
+                    Rp {formatRp(pkg.transportPP)}
+                  </td>
+                  <td className="text-right font-bold tabular-nums">
+                    Rp {formatRp(p.bruto)}
+                  </td>
                   <td className="w-24 text-[10px] text-slate-400">
                     {idx + 1}...........
                   </td>
@@ -148,7 +169,9 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
               <td colSpan={8} className="text-right uppercase">
                 Jumlah Total Pengeluaran
               </td>
-              <td className="text-right">Rp {formatRp(grandTotal)}</td>
+              <td className="text-right tabular-nums">
+                Rp {formatRp(grandTotal)}
+              </td>
               <td />
             </tr>
           </tbody>
@@ -164,7 +187,7 @@ export const KwitansiView: React.FC<KwitansiViewProps> = ({
           </div>
           <div className="text-center">
             <p>
-              {pkg.tempatBerangkat}, ........................ {pkg.indeksTahun}
+              {pkg.tempatBerangkat}, {pkg.tglKembali}
             </p>
             <p className="font-bold">Bendahara Pengeluaran,</p>
             <div className="h-16" />

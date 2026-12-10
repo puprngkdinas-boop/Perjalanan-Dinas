@@ -3,6 +3,8 @@ import {
   PieChart,
   Contact,
   FilePenLine,
+  ClipboardList,
+  Wallet,
   FileText,
   Camera,
   Receipt,
@@ -16,6 +18,7 @@ interface SidebarProps {
   activeTab: ActiveMenuTab;
   onSelectTab: (tab: ActiveMenuTab) => void;
   asnCount: number;
+  sptCount: number;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -24,6 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   asnCount,
+  sptCount,
   isOpen,
   onClose,
 }) => {
@@ -51,9 +55,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: asnCount,
       badgeStyle: 'bg-cyan-500/20 text-cyan-300',
     },
-  ];
-
-  const workflowNavItems: NavItem[] = [
     {
       id: 'input-sppd',
       label: '3. Input Isian SPT & SPPD',
@@ -63,26 +64,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badgeStyle: 'bg-amber-400/20 text-amber-300 border border-amber-400/30',
     },
     {
+      id: 'rekap-perjadin',
+      label: '4. Rekapan Perjalanan Dinas',
+      icon: ClipboardList,
+      iconColor: 'text-sky-300',
+      badge: sptCount,
+      badgeStyle: 'bg-sky-500/20 text-sky-200',
+    },
+    {
+      id: 'kontrol-dpa',
+      label: '5. Kontrol Anggaran DPA',
+      icon: Wallet,
+      iconColor: 'text-emerald-300',
+    },
+  ];
+
+  const workflowNavItems: NavItem[] = [
+    {
       id: 'dokumen-spt',
-      label: '4. Dokumen SPT & SPD',
+      label: '6. Dokumen SPT & SPD',
       icon: FileText,
       iconColor: 'text-blue-400',
     },
     {
       id: 'laporan-visual',
-      label: '5. Laporan & Visual',
+      label: '7. Laporan & Visual',
       icon: Camera,
       iconColor: 'text-indigo-400',
     },
     {
       id: 'kwitansi',
-      label: '6. Kwitansi / Bukti Bayar',
+      label: '8. Kwitansi / Bukti Bayar',
       icon: Receipt,
       iconColor: 'text-emerald-400',
     },
     {
       id: 'daftar-bayar',
-      label: '7. Daftar Bayar Kolektif',
+      label: '9. Daftar Bayar Kolektif',
       icon: Banknote,
       iconColor: 'text-teal-300',
     },
@@ -110,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
         {item.badge !== undefined && (
           <span
-            className={`px-1.5 py-0.5 text-[10px] font-bold rounded-md shrink-0 ml-2 ${
+            className={`px-1.5 py-0.5 text-[10px] font-bold rounded-md shrink-0 ml-2 tabular-nums ${
               isActive ? 'bg-[#0F294A]/15 text-[#0F294A]' : item.badgeStyle
             }`}
           >
@@ -185,15 +203,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* 7 Menu Navigasi Utama */}
+        {/* 9 Menu Navigasi Utama & Alur Dokumen */}
         <div className="flex-1 overflow-y-auto py-4 px-3.5 space-y-1">
           <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-300/60 mb-1.5">
-            Navigasi Utama
+            Manajemen & Kontrol Anggaran
           </p>
           {mainNavItems.map(renderNavButton)}
 
           <p className="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-blue-300/60 mb-1.5">
-            Alur Dokumen Perjadin
+            Output Dokumen Tersinkron
           </p>
           {workflowNavItems.map(renderNavButton)}
         </div>

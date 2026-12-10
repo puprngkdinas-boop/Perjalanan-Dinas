@@ -3,16 +3,23 @@ import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import {
   ActiveMenuTab,
   ASNEmployee,
+  DPABudgetItem,
   SPTPackage,
   ToastItem,
   VisualDocItem,
 } from './types';
-import { initialASNDatabase, initialSPTPackages } from './mockData';
+import {
+  initialASNDatabase,
+  initialDPABudgets,
+  initialSPTPackages,
+} from './mockData';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { ASNManagerView } from './components/ASNManagerView';
 import { InputSPTFormView } from './components/InputSPTFormView';
+import { RekapPerjadinView } from './components/RekapPerjadinView';
+import { KontrolDPAView } from './components/KontrolDPAView';
 import { OfficialDocumentsView } from './components/OfficialDocumentsView';
 import { LaporanVisualView } from './components/LaporanVisualView';
 import { KwitansiView } from './components/KwitansiView';
@@ -20,6 +27,7 @@ import { DaftarBayarView } from './components/DaftarBayarView';
 
 const ASN_STORAGE_KEY = 'sim_sppd_nagekeo_asn_v2';
 const PACKAGES_STORAGE_KEY = 'sim_sppd_nagekeo_packages_v2';
+const DPA_STORAGE_KEY = 'sim_sppd_nagekeo_dpa_v2';
 
 function loadStoredASN(): ASNEmployee[] {
   try {
@@ -47,6 +55,19 @@ function loadStoredPackages(): SPTPackage[] {
   return initialSPTPackages;
 }
 
+function loadStoredDPA(): DPABudgetItem[] {
+  try {
+    const raw = localStorage.getItem(DPA_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // fallback to seed
+  }
+  return initialDPABudgets;
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveMenuTab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -54,9 +75,13 @@ export default function App() {
   const [asnDatabase, setAsnDatabase] = useState<ASNEmployee[]>(loadStoredASN);
   const [sptPackages, setSptPackages] =
     useState<SPTPackage[]>(loadStoredPackages);
+  const [dpaBudgets, setDpaBudgets] = useState<DPABudgetItem[]>(loadStoredDPA);
+
   const [activeSptId, setActiveSptId] = useState<string>(
     () => loadStoredPackages()[0]?.id || 'spt-701'
   );
+  const [editingPackage, setEditingPackage] = useState<SPTPackage | null>(null);
+  const [rekapKodeRekFilter, setRekapKodeRekFilter] = useState<string>('');
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -75,6 +100,14 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [sptPackages]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DPA_STORAGE_KEY, JSON.stringify(dpaBudgets));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [dpaBudgets]);
 
   const addToast = useCallback(
     (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
@@ -97,6 +130,12 @@ export default function App() {
     ) || 710;
 
   const handleSelectTab = (tab: ActiveMenuTab) => {
+    if (tab === 'input-sppd' && activeTab !== 'input-sppd') {
+      setEditingPackage(null);
+    }
+    if (tab !== 'rekap-perjadin') {
+      setRekapKodeRekFilter('');
+    }
     setActiveTab(tab);
     setSidebarOpen(false);
   };
@@ -115,19 +154,56 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  const handleEditPackage = (pkg: SPTPackage) => {
+    setEditingPackage(pkg);
+    setActiveSptId(pkg.id);
+    setActiveTab('input-sppd');
+    setSidebarOpen(false);
+    addToast(`Mengedit isian paket ${pkg.nomorSpt}`, 'info');
+  };
+
+  const handleDeletePackage = (pkgId: string) => {
+    const target = sptPackages.find((p) => p.id === pkgId);
+    const remaining = sptPackages.filter((p) => p.id !== pkgId);
+    setSptPackages(remaining);
+    if (activeSptId === pkgId) {
+      setActiveSptId(remaining[0]?.id || '');
+    }
+    if (editingPackage?.id === pkgId) {
+      setEditingPackage(null);
+    }
+    addToast(
+      `Paket ${target?.nomorSpt || ''} dihapus dari daftar & anggaran DPA disesuaikan.`,
+      'warning'
+    );
+  };
+
   const handleAddASN = (emp: ASNEmployee) => {
     setAsnDatabase((prev) => [...prev, emp]);
     addToast(`Pegawai ${emp.nama} berhasil ditambahkan ke Master ASN.`, 'success');
   };
 
-  const handleSavePackage = (pkg: SPTPackage) => {
-    setSptPackages((prev) => [pkg, ...prev]);
-    setActiveSptId(pkg.id);
-    setActiveTab('dokumen-spt');
-    addToast(
-      `Paket ${pkg.nomorSpt} (${pkg.petugas.length} SPD) berhasil disimpan & digenerate!`,
-      'success'
-    );
+  const handleSavePackage = (pkg: SPTPackage, isEdit: boolean) => {
+    if (isEdit) {
+      setSptPackages((prev) =>
+        prev.map((item) => (item.id === pkg.id ? pkg : item))
+      );
+      setEditingPackage(null);
+      setActiveSptId(pkg.id);
+      setActiveTab('dokumen-spt');
+      addToast(
+        `Perubahan ${pkg.nomorSpt} (${pkg.petugas.length} SPD) disinkronkan ke semua dokumen & DPA!`,
+        'success'
+      );
+    } else {
+      setSptPackages((prev) => [pkg, ...prev]);
+      setActiveSptId(pkg.id);
+      setActiveTab('dokumen-spt');
+      addToast(
+        `Paket ${pkg.nomorSpt} (${pkg.petugas.length} SPD) berhasil disimpan & digenerate!`,
+        'success'
+      );
+    }
   };
 
   const handleUpdateLaporan = (
@@ -192,12 +268,35 @@ export default function App() {
     );
   };
 
+  const handleSaveDpaItem = (item: DPABudgetItem) => {
+    setDpaBudgets((prev) => {
+      const exists = prev.some((d) => d.id === item.id);
+      if (exists) {
+        return prev.map((d) => (d.id === item.id ? item : d));
+      }
+      return [...prev, item];
+    });
+    addToast(`Pagu DPA ${item.kodeRekening} berhasil disimpan.`, 'success');
+  };
+
+  const handleDeleteDpaItem = (id: string) => {
+    setDpaBudgets((prev) => prev.filter((d) => d.id !== id));
+    addToast('Mata anggaran DPA dihapus.', 'warning');
+  };
+
+  const handleFilterRekapByKodeRekening = (kodeRekening: string) => {
+    setRekapKodeRekFilter(kodeRekening);
+    setActiveTab('rekap-perjadin');
+    setSidebarOpen(false);
+  };
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         asnCount={asnDatabase.length}
+        sptCount={sptPackages.length}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
@@ -216,8 +315,10 @@ export default function App() {
             <DashboardView
               sptPackages={sptPackages}
               asnDatabase={asnDatabase}
+              dpaBudgets={dpaBudgets}
               onSwitchTab={handleSelectTab}
               onOpenPackageView={handleOpenPackageView}
+              onEditPackage={handleEditPackage}
             />
           )}
 
@@ -231,9 +332,39 @@ export default function App() {
           {activeTab === 'input-sppd' && (
             <InputSPTFormView
               asnDatabase={asnDatabase}
+              dpaBudgets={dpaBudgets}
+              sptPackages={sptPackages}
               nextStartIndex={nextStartIndex}
+              editingPackage={editingPackage}
+              onCancelEdit={() => {
+                setEditingPackage(null);
+                setActiveTab('rekap-perjadin');
+              }}
               onSavePackage={handleSavePackage}
               onNotify={addToast}
+            />
+          )}
+
+          {activeTab === 'rekap-perjadin' && (
+            <RekapPerjadinView
+              sptPackages={sptPackages}
+              asnDatabase={asnDatabase}
+              initialKodeRekeningFilter={rekapKodeRekFilter}
+              onClearKodeRekeningFilter={() => setRekapKodeRekFilter('')}
+              onOpenPackageView={handleOpenPackageView}
+              onEditPackage={handleEditPackage}
+              onDeletePackage={handleDeletePackage}
+              onCreateNew={() => handleSelectTab('input-sppd')}
+            />
+          )}
+
+          {activeTab === 'kontrol-dpa' && (
+            <KontrolDPAView
+              dpaBudgets={dpaBudgets}
+              sptPackages={sptPackages}
+              onSaveDpaItem={handleSaveDpaItem}
+              onDeleteDpaItem={handleDeleteDpaItem}
+              onFilterRekapByKodeRekening={handleFilterRekapByKodeRekening}
             />
           )}
 
@@ -241,6 +372,7 @@ export default function App() {
             <OfficialDocumentsView
               pkg={activePackage}
               asnDatabase={asnDatabase}
+              onEditPackage={handleEditPackage}
             />
           )}
 
@@ -249,6 +381,7 @@ export default function App() {
               pkg={activePackage}
               asnDatabase={asnDatabase}
               onUpdateLaporan={handleUpdateLaporan}
+              onEditPackage={handleEditPackage}
             />
           )}
 
@@ -256,6 +389,7 @@ export default function App() {
             <KwitansiView
               pkg={activePackage}
               asnDatabase={asnDatabase}
+              onEditPackage={handleEditPackage}
             />
           )}
 
@@ -265,6 +399,7 @@ export default function App() {
               asnDatabase={asnDatabase}
               onToggleTxStatus={handleToggleTxStatus}
               onMarkAllPaid={handleMarkAllPaid}
+              onEditPackage={handleEditPackage}
             />
           )}
         </main>
