@@ -14,12 +14,12 @@ const TAB_TITLES: Record<ActiveMenuTab, string> = {
   dashboard: '1. Dashboard Utama & Kontrol DPA',
   asn: '2. Data Master ASN & Rekening Bank NTT',
   'input-sppd': '3. Input Isian SPT & SPPD (Format Resmi)',
-  'rekap-perjadin': '4. Rekapan Masing-Masing Perjalanan Dinas',
+  'rekap-perjadin': '4. Rekapan Perjalanan Dinas & Output Dokumen',
   'kontrol-dpa': '5. Kontrol Anggaran & Sisa Pagu DPA 2026',
-  'dokumen-spt': '6. Pratinjau & Cetak Dokumen SPT / SPD',
-  'laporan-visual': '7. Laporan Perjalanan Dinas & Data Visual',
-  kwitansi: '8. Tanda Bukti Pembayaran (Kwitansi)',
-  'daftar-bayar': '9. Daftar Pembayaran Kolektif (Bank NTT)',
+  'dokumen-spt': 'Output Rekapan: Dokumen SPT & SPD (A4 Portrait)',
+  'laporan-visual': 'Output Rekapan: Laporan & Data Visual (A4 Portrait)',
+  kwitansi: 'Output Rekapan: Kwitansi / Bukti Bayar (A4 Landscape)',
+  'daftar-bayar': 'Output Rekapan: Daftar Bayar Kolektif (A4 Landscape)',
 };
 
 export const Header: React.FC<HeaderProps> = ({

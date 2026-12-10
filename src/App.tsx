@@ -71,6 +71,7 @@ function loadStoredDPA(): DPABudgetItem[] {
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveMenuTab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const [asnDatabase, setAsnDatabase] = useState<ASNEmployee[]>(loadStoredASN);
   const [sptPackages, setSptPackages] =
@@ -108,6 +109,26 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [dpaBudgets]);
+
+  useEffect(() => {
+    const isLandscape =
+      activeTab === 'kwitansi' ||
+      activeTab === 'daftar-bayar' ||
+      activeTab === 'rekap-perjadin';
+
+    let styleEl = document.getElementById(
+      'dynamic-print-page'
+    ) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'dynamic-print-page';
+      document.head.appendChild(styleEl);
+    }
+
+    styleEl.textContent = isLandscape
+      ? `@media print { @page { size: A4 landscape; margin: 8mm; } }`
+      : `@media print { @page { size: A4 portrait; margin: 10mm; } }`;
+  }, [activeTab]);
 
   const addToast = useCallback(
     (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
@@ -297,13 +318,15 @@ export default function App() {
     activeTab === 'daftar-bayar';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
+    <div className="app-shell flex h-screen overflow-hidden bg-slate-100 text-slate-800">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         asnCount={asnDatabase.length}
         sptCount={sptPackages.length}
         isOpen={sidebarOpen}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         onClose={() => setSidebarOpen(false)}
       />
 
@@ -316,7 +339,7 @@ export default function App() {
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="app-main flex-1 overflow-y-auto p-4 sm:p-6">
           {activeTab === 'dashboard' && (
             <DashboardView
               sptPackages={sptPackages}

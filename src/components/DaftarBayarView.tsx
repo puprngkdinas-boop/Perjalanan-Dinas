@@ -33,6 +33,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
   return (
     <div className="space-y-6">
       <RekapSourceBar
+        activeTab="daftar-bayar"
         sptPackages={sptPackages}
         activePackage={pkg}
         onSelectPackage={onSelectPackage}
@@ -43,7 +44,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 className="text-base font-extrabold text-[#0F294A]">
-            Daftar Pembayaran Kolektif (Transfer Bank NTT Cab. Mbay)
+            Daftar Pembayaran Kolektif — Format Cetak A4 Landscape
           </h2>
           <p className="text-xs text-slate-500">
             Tersinkron otomatis dengan {pkg.petugas.length} Nomor Rekening ASN, SPT {pkg.nomorSpt}, & Nominal Kwitansi
@@ -64,40 +65,41 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
             className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Cetak Daftar Bayar</span>
+            <span>Cetak Daftar Bayar (A4 Landscape)</span>
           </button>
         </div>
       </div>
 
-      <div className="official-paper print-container max-w-5xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12px] leading-snug">
+      {/* Kanvas A4 Landscape (297mm) agar seluruh 10 kolom muat tanpa terpotong */}
+      <div className="official-paper official-paper-landscape print-container mx-auto p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-300 text-[11px] leading-snug">
         <OfficialKopSurat compact />
 
-        <div className="text-center pb-3 mb-4">
+        <div className="text-center pb-2 mb-3">
           <h3 className="font-bold text-sm uppercase underline">
             PEMBAYARAN KOLEKTIF
           </h3>
-          <p className="text-xs font-bold mt-0.5">
+          <p className="text-[11px] font-bold mt-0.5">
             PEMBAYARAN PERJALANAN DINAS BIDANG {pkg.bidang.toUpperCase()}, KEGIATAN PADA TANGGAL{' '}
             {pkg.tglBerangkat.toUpperCase()} S/D {pkg.tglKembali.toUpperCase()}
           </p>
-          <p className="text-[11px] font-mono mt-0.5">
+          <p className="text-[10.5px] font-mono mt-0.5">
             SPT: {pkg.nomorSpt} · Kode Rekening DPA: {pkg.kodeRekening}
           </p>
         </div>
 
-        <table className="official-table text-[11px] mb-4">
+        <table className="official-table table-fixed text-[10px] mb-4">
           <thead>
             <tr className="bg-slate-100 text-center font-bold">
-              <th>NO</th>
-              <th>TANGGAL</th>
-              <th>NAMA PENERIMA</th>
-              <th>BRUTO</th>
-              <th>POTONGAN PFK</th>
-              <th>NETO</th>
-              <th>NO. REKENING</th>
-              <th>BANK</th>
-              <th>STATUS TRANSAKSI</th>
-              <th>TANDA TERIMA</th>
+              <th className="w-[3.5%]">NO</th>
+              <th className="w-[9.5%]">TANGGAL</th>
+              <th className="w-[18%]">NAMA PENERIMA</th>
+              <th className="w-[10%]">BRUTO (Rp)</th>
+              <th className="w-[8.5%]">PFK (Rp)</th>
+              <th className="w-[10%]">NETO (Rp)</th>
+              <th className="w-[14%]">NO. REKENING</th>
+              <th className="w-[11%]">BANK</th>
+              <th className="w-[9.5%]">STATUS</th>
+              <th className="w-[6%]">TTD</th>
             </tr>
           </thead>
           <tbody>
@@ -107,24 +109,26 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
               return (
                 <tr key={p.nomorSpd}>
                   <td className="text-center">{idx + 1}</td>
-                  <td className="whitespace-nowrap">{pkg.tglBerangkat}</td>
-                  <td className="font-bold">{asn.nama}</td>
+                  <td className="break-words">{pkg.tglBerangkat}</td>
+                  <td className="font-bold break-words">{asn.nama}</td>
                   <td className="text-right tabular-nums">
-                    Rp {formatRp(p.bruto)}
+                    {formatRp(p.bruto)}
                   </td>
                   <td className="text-right tabular-nums">
-                    Rp {formatRp(p.pfk)}
+                    {formatRp(p.pfk)}
                   </td>
                   <td className="text-right font-bold tabular-nums">
-                    Rp {formatRp(p.neto)}
+                    {formatRp(p.neto)}
                   </td>
-                  <td className="font-mono font-bold">{asn.rekening}</td>
-                  <td>{asn.bank}</td>
+                  <td className="font-mono font-bold break-all">
+                    {asn.rekening}
+                  </td>
+                  <td className="break-words">{asn.bank}</td>
                   <td className="text-center">
                     <button
                       type="button"
                       onClick={() => onToggleTxStatus(pkg.id, idx)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-sans font-bold cursor-pointer ${
+                      className={`px-1.5 py-0.5 rounded text-[9.5px] font-sans font-bold cursor-pointer ${
                         isPaid
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           : 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -133,7 +137,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
                       {isPaid ? 'TERTRANSFER' : 'PENDING'}
                     </button>
                   </td>
-                  <td className="w-20 text-[10px] text-slate-400">
+                  <td className="text-[9.5px] text-slate-500">
                     {idx + 1}.......
                   </td>
                 </tr>
@@ -157,7 +161,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
           </tbody>
         </table>
 
-        <div className="grid grid-cols-2 gap-8 mt-6 text-xs">
+        <div className="grid grid-cols-2 gap-8 mt-5 text-[11px]">
           <div className="text-center">
             <p>Menyetujui,</p>
             <p className="font-bold">
@@ -165,7 +169,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
               <br />
               Dinas PUPR Kab. Nagekeo,
             </p>
-            <div className="h-16" />
+            <div className="h-14" />
             <p className="font-bold underline">SYARIFUDIN IBRAHIM, ST</p>
             <p>Nip. 19681102 199703 1 008</p>
           </div>
@@ -174,7 +178,7 @@ export const DaftarBayarView: React.FC<DaftarBayarViewProps> = ({
               {pkg.tempatBerangkat}, {pkg.tglKembali}
             </p>
             <p className="font-bold">Bendahara Pengeluaran,</p>
-            <div className="h-16" />
+            <div className="h-14" />
             <p className="font-bold underline">FLORENTINA WONGA</p>
             <p>Nip. 19780822 200312 2 006</p>
           </div>

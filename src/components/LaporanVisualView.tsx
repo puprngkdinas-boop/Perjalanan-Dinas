@@ -102,6 +102,7 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
   return (
     <div className="space-y-6">
       <RekapSourceBar
+        activeTab="laporan-visual"
         sptPackages={sptPackages}
         activePackage={pkg}
         onSelectPackage={onSelectPackage}
@@ -227,8 +228,8 @@ export const LaporanVisualView: React.FC<LaporanVisualViewProps> = ({
         )}
       </div>
 
-      {/* Pratinjau Kertas Resmi Laporan Perjalanan Dinas + Lampiran Visual */}
-      <div className="official-paper print-container max-w-4xl mx-auto p-8 sm:p-12 rounded-2xl shadow-lg border border-slate-300 text-[13px] leading-relaxed">
+      {/* Pratinjau Kertas Resmi Laporan Perjalanan Dinas + Lampiran Visual (A4 Portrait) */}
+      <div className="official-paper official-paper-portrait print-container mx-auto p-6 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12.5px] leading-relaxed">
         <OfficialKopSurat />
 
         <div className="text-center mb-5">

@@ -220,6 +220,7 @@ export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
   return (
     <div className="space-y-5">
       <RekapSourceBar
+        activeTab="dokumen-spt"
         sptPackages={sptPackages}
         activePackage={pkg}
         onSelectPackage={onSelectPackage}
@@ -327,13 +328,13 @@ export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
             className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold shadow flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Cetak / Simpan PDF</span>
+            <span>Cetak A4 Portrait</span>
           </button>
         </div>
       </div>
 
-      {/* Kanvas Kertas Resmi Dinas */}
-      <div className="official-paper print-container max-w-4xl mx-auto p-8 sm:p-12 rounded-2xl shadow-lg border border-slate-300 text-[13px] leading-relaxed">
+      {/* Kanvas Kertas Resmi Dinas (A4 Portrait) */}
+      <div className="official-paper official-paper-portrait print-container mx-auto p-6 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[12.5px] leading-relaxed">
         {docMode !== 'visum' && <OfficialKopSurat />}
 
         {/* MODE 1: SPT KOLEKTIF */}

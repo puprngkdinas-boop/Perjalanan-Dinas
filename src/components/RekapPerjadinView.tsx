@@ -12,6 +12,10 @@ import {
   MapPin,
   Users,
   PlusCircle,
+  FileText,
+  Camera,
+  Receipt,
+  Banknote,
 } from 'lucide-react';
 import { ActiveMenuTab, ASNEmployee, SPTPackage } from '../types';
 import { formatRp, getASNByNo } from '../utils/formatters';
@@ -175,35 +179,35 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header & Ringkasan Rekapan */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5 no-print">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+    <div className="space-y-4">
+      {/* Header, Filter & Ringkasan Padat Satu Layar */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3.5 no-print">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
-            <h2 className="text-lg font-extrabold text-[#0F294A]">
-              Rekapan Perjalanan Dinas (SPT, SPD, Laporan, Kwitansi & Daftar Bayar)
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0F294A]">
+              Rekapan Perjalanan Dinas & Pusat Cetak Output Dokumen
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Pantau seluruh paket SPT yang telah dibuat, edit isian kapan saja agar semua dokumen tetap sinkron, atau cetak rekapan resmi.
+            <p className="text-xs text-slate-500">
+              Seluruh dokumen cetak (SPT/SPD, Laporan, Kwitansi, Daftar Bayar) siap dibuka dan dicetak langsung dalam satu layar tanpa menggeser tabel.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onCreateNew}
-              className="px-4 py-2 rounded-xl bg-[#0F294A] hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3.5 py-2 rounded-xl bg-[#0F294A] hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <PlusCircle className="w-3.5 h-3.5 text-amber-400" />
-              <span>Buat SPT Baru</span>
+              <span>Input SPT Baru</span>
             </button>
             <button
               type="button"
               onClick={handleExportCSV}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Unduh Excel (CSV)</span>
+              <span>Excel (CSV)</span>
             </button>
             <button
               type="button"
@@ -211,31 +215,31 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
                 setShowPrintPreview(true);
                 setTimeout(() => window.print(), 120);
               }}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0F294A] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Cetak Rekapan Resmi</span>
+              <span>Cetak Rekapan (A4)</span>
             </button>
           </div>
         </div>
 
-        {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Filter & Ringkasan Terpadu */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari No. SPT/SPD, Nama, Tujuan, Rek..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs outline-none focus:border-blue-600"
+              placeholder="Cari SPT/SPD, Nama, Tujuan..."
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs outline-none focus:border-blue-600"
             />
           </div>
 
           <select
             value={bidangFilter}
             onChange={(e) => setBidangFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
           >
             <option value="Semua">Semua Bidang DPUPR</option>
             <option value="Sumber Daya Air">Sumber Daya Air</option>
@@ -248,7 +252,7 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
           <select
             value={bulanFilter}
             onChange={(e) => setBulanFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
           >
             <option value="Semua">Semua Bulan (TA 2026)</option>
             <option value="01">01 - Januari</option>
@@ -268,7 +272,7 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700"
           >
             <option value="Semua">Semua Status Pembayaran</option>
             <option value="Lunas Transfer">Lunas Transfer</option>
@@ -277,9 +281,9 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
         </div>
 
         {initialKodeRekeningFilter && (
-          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
+          <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
             <span className="font-semibold text-blue-900">
-              Menampilkan rekapan khusus Kode Rekening DPA:{' '}
+              Filter Kode Rekening DPA:{' '}
               <strong className="font-mono">{initialKodeRekeningFilter}</strong>
             </span>
             {onClearKodeRekeningFilter && (
@@ -288,63 +292,54 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
                 onClick={onClearKodeRekeningFilter}
                 className="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-800 font-bold hover:bg-blue-100 cursor-pointer"
               >
-                Tampilkan Semua Rekening
+                Tampilkan Semua
               </button>
             )}
           </div>
         )}
 
-        {/* 4 Kartu Ringkasan Angka Rekapan */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[11px] font-bold text-slate-500 uppercase block">
-              Jumlah Paket SPT
+        {/* Strip Ringkasan 4 Angka Ringkas */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500 uppercase">
+              Total SPT / SPD
             </span>
-            <p className="text-2xl font-extrabold text-[#0F294A] tabular-nums mt-1">
-              {summary.totalSpt}{' '}
-              <span className="text-xs font-semibold text-slate-500">
-                SPT / {summary.totalSpd} SPD
-              </span>
-            </p>
+            <span className="text-sm font-extrabold text-[#0F294A] tabular-nums">
+              {summary.totalSpt} SPT / {summary.totalSpd} SPD
+            </span>
           </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[11px] font-bold text-slate-500 uppercase block">
-              Akumulasi Hari Personel
+          <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500 uppercase">
+              Orang-Hari
             </span>
-            <p className="text-2xl font-extrabold text-blue-700 tabular-nums mt-1">
-              {summary.totalHariOrang}{' '}
-              <span className="text-xs font-semibold text-slate-500">
-                Orang-Hari
-              </span>
-            </p>
+            <span className="text-sm font-extrabold text-blue-700 tabular-nums">
+              {summary.totalHariOrang} Hari
+            </span>
           </div>
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-bold text-emerald-700 uppercase block">
-              Total Biaya Bruto (Kwitansi)
+          <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span className="text-[11px] font-bold text-emerald-700 uppercase">
+              Total Biaya
             </span>
-            <p className="text-xl font-extrabold text-emerald-800 font-mono tabular-nums mt-1">
+            <span className="text-sm font-extrabold text-emerald-800 font-mono tabular-nums">
               Rp {formatRp(summary.totalBruto)}
-            </p>
-          </div>
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
-            <span className="text-[11px] font-bold text-amber-800 uppercase block">
-              Tertransfer vs Pending
             </span>
-            <p className="text-xs font-mono font-bold text-emerald-700 tabular-nums mt-1">
-              Lunas: Rp {formatRp(summary.totalTertransfer)}
-            </p>
-            <p className="text-xs font-mono font-bold text-amber-700 tabular-nums">
-              Pending: Rp {formatRp(summary.totalPending)}
-            </p>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-[11px] font-mono font-bold tabular-nums">
+            <span className="text-emerald-700">
+              Cair: {formatRp(summary.totalTertransfer)}
+            </span>
+            <span className="text-amber-700">
+              Sisa: {formatRp(summary.totalPending)}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Tabel Rekapan Interaktif */}
+      {/* Daftar Rekapan Satu Layar (Zero Horizontal Scroll) */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
           <h3 className="text-sm font-extrabold text-[#0F294A]">
-            Daftar Rekapan per Perjalanan Dinas ({filteredPackages.length} Paket)
+            Daftar Rekapan Perjalanan Dinas ({filteredPackages.length} Paket)
           </h3>
           <button
             type="button"
@@ -352,321 +347,273 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
             className="text-xs font-bold text-blue-700 hover:underline cursor-pointer"
           >
             {showPrintPreview
-              ? 'Sembunyikan Pratinjau Cetak Resmi'
-              : 'Lihat Pratinjau Cetak Resmi'}
+              ? 'Sembunyikan Pratinjau Cetak Rekapan'
+              : 'Lihat Pratinjau Cetak Rekapan (A4)'}
           </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                <th className="py-3 px-4">No & SPT / SPD</th>
-                <th className="py-3 px-4">Maksud & Tujuan</th>
-                <th className="py-3 px-4">Personel & Jadwal</th>
-                <th className="py-3 px-4">Kode Rekening DPA</th>
-                <th className="py-3 px-4 text-right">Total Biaya</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-center">Aksi & Dokumen</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
-              {filteredPackages.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
-                    <p className="font-semibold text-slate-600 mb-2">
-                      Belum ada perjalanan dinas yang sesuai filter pencarian.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={onCreateNew}
-                      className="px-4 py-2 rounded-xl bg-[#0F294A] text-white text-xs font-bold cursor-pointer"
-                    >
-                      + Input SPT & SPPD Pertama
-                    </button>
-                  </td>
-                </tr>
-              ) : (
-                filteredPackages.map((pkg, idx) => {
-                  const totalPkg = pkg.petugas.reduce(
-                    (s, p) => s + p.bruto,
-                    0
-                  );
-                  const isExpanded = expandedId === pkg.id;
-                  const isLunas = pkg.statusBayar === 'Lunas Transfer';
+        {filteredPackages.length === 0 ? (
+          <div className="py-12 text-center text-slate-400 px-4">
+            <p className="font-semibold text-slate-600 mb-2 text-sm">
+              Belum ada perjalanan dinas yang sesuai filter pencarian.
+            </p>
+            <button
+              type="button"
+              onClick={onCreateNew}
+              className="px-4 py-2 rounded-xl bg-[#0F294A] text-white text-xs font-bold cursor-pointer"
+            >
+              + Input SPT & SPPD Pertama
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200">
+            {filteredPackages.map((pkg, idx) => {
+              const totalPkg = pkg.petugas.reduce((s, p) => s + p.bruto, 0);
+              const isExpanded = expandedId === pkg.id;
+              const isLunas = pkg.statusBayar === 'Lunas Transfer';
+              const firstPerson = getASNByNo(
+                asnDatabase,
+                pkg.petugas[0]?.asnNo || 1
+              );
 
-                  return (
-                    <React.Fragment key={pkg.id}>
-                      <tr className="hover:bg-blue-50/35 transition-colors align-top">
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="flex items-start gap-2">
-                            <span className="font-bold text-slate-400 tabular-nums">
-                              {idx + 1}.
-                            </span>
-                            <div>
-                              <span className="font-mono font-bold text-[#0F294A] block">
-                                {pkg.nomorSpt}
-                              </span>
-                              <span className="text-[11px] text-slate-500 block mt-0.5">
-                                {pkg.bidang} · {pkg.petugas.length} SPD
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedId(isExpanded ? null : pkg.id)
-                                }
-                                className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                              >
-                                {isExpanded ? (
-                                  <>
-                                    <ChevronUp className="w-3 h-3" />
-                                    <span>Tutup Rincian</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <ChevronDown className="w-3 h-3" />
-                                    <span>Rincian Personel & SPD</span>
-                                  </>
-                                )}
-                              </button>
-                            </div>
-                          </div>
-                        </td>
+              return (
+                <div
+                  key={pkg.id}
+                  className="p-4 hover:bg-blue-50/25 transition-colors"
+                >
+                  {/* Grid Responsif 12 Kolom agar seluruh data & tombol cetak terlihat dalam 1 layar */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                    {/* Kolom 1: Nomor SPT, Bidang & Status (3 col) */}
+                    <div className="lg:col-span-3 min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-extrabold text-slate-400 tabular-nums">
+                          #{idx + 1}
+                        </span>
+                        <span className="font-mono text-xs font-extrabold text-[#0F294A] break-all">
+                          {pkg.nomorSpt}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap text-[11px]">
+                        <span className="font-semibold text-blue-800">
+                          {pkg.bidang}
+                        </span>
+                        <span className="text-slate-300">·</span>
+                        <span
+                          className={`inline-flex items-center gap-1 font-bold ${
+                            isLunas ? 'text-emerald-700' : 'text-amber-700'
+                          }`}
+                        >
+                          {isLunas ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <Clock className="w-3 h-3" />
+                          )}
+                          <span>{pkg.statusBayar}</span>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedId(isExpanded ? null : pkg.id)
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
+                      >
+                        {isExpanded ? (
+                          <>
+                            <ChevronUp className="w-3 h-3" />
+                            <span>Tutup Daftar Personel ({pkg.petugas.length})</span>
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="w-3 h-3" />
+                            <span>Lihat Daftar Personel ({pkg.petugas.length})</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
 
-                        <td className="py-3.5 px-4 max-w-xs">
-                          <p className="font-semibold text-slate-800 leading-snug">
-                            {pkg.maksud}
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                            <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                            <span>
-                              {pkg.tujuanList.map((t) => t.desa).join(', ')}
-                            </span>
-                          </p>
-                        </td>
+                    {/* Kolom 2: Maksud, Tujuan & Kode Rekening (4 col) */}
+                    <div className="lg:col-span-4 min-w-0 space-y-1">
+                      <p className="text-xs font-bold text-slate-800 leading-snug line-clamp-2">
+                        {pkg.maksud}
+                      </p>
+                      <p className="text-[11px] text-slate-600 flex items-start gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+                        <span className="break-words">
+                          {pkg.tujuanList.map((t) => t.desa).join(', ')}
+                        </span>
+                      </p>
+                      <p className="text-[10px] font-mono text-slate-500 break-all">
+                        Rek. {pkg.kodeRekening} · RUP: {pkg.kodeRup}
+                      </p>
+                    </div>
 
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <p className="font-bold text-slate-800 flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5 text-blue-600" />
-                            <span>{pkg.petugas.length} Orang Pelaksana</span>
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
-                            {pkg.tglBerangkat} s/d {pkg.tglKembali} (
-                            {pkg.lamaHari} Hr)
-                          </p>
-                        </td>
+                    {/* Kolom 3: Pelaksana, Jadwal & Biaya (2 col) */}
+                    <div className="lg:col-span-2 min-w-0 space-y-0.5">
+                      <p className="text-xs font-bold text-slate-800 flex items-center gap-1 truncate">
+                        <Users className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <span className="truncate">
+                          {firstPerson.nama}
+                          {pkg.petugas.length > 1
+                            ? ` (+${pkg.petugas.length - 1})`
+                            : ''}
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {pkg.tglBerangkat} ({pkg.lamaHari} Hr)
+                      </p>
+                      <p className="text-xs font-extrabold text-emerald-700 font-mono tabular-nums">
+                        Rp {formatRp(totalPkg)}
+                      </p>
+                    </div>
 
-                        <td className="py-3.5 px-4">
-                          <span className="font-mono text-[11px] font-bold text-slate-700 block">
-                            {pkg.kodeRekening}
+                    {/* Kolom 4: Tombol Output Cetak A4 & Aksi — Selalu Terlihat Tanpa Geser (3 col) */}
+                    <div className="lg:col-span-3 flex flex-col items-start lg:items-end gap-1.5">
+                      <div className="flex flex-wrap lg:justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPackageView(pkg.id, 'dokumen-spt')
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-800 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <FileText className="w-3 h-3" />
+                          <span>SPT/SPD</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPackageView(pkg.id, 'laporan-visual')
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Camera className="w-3 h-3" />
+                          <span>Laporan</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenPackageView(pkg.id, 'kwitansi')}
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Receipt className="w-3 h-3" />
+                          <span>Kwitansi</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPackageView(pkg.id, 'daftar-bayar')
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Banknote className="w-3 h-3" />
+                          <span>Daftar Bayar</span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onEditPackage(pkg)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#0F294A] text-slate-700 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <FilePenLine className="w-3 h-3" />
+                          <span>Edit Isian</span>
+                        </button>
+
+                        {confirmDeleteId === pkg.id ? (
+                          <span className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onDeletePackage(pkg.id);
+                                setConfirmDeleteId(null);
+                              }}
+                              className="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] cursor-pointer"
+                            >
+                              Ya, Hapus
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 rounded bg-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer"
+                            >
+                              Batal
+                            </button>
                           </span>
-                          <span className="text-[10px] text-slate-500 block mt-0.5">
-                            RUP: {pkg.kodeRup} · {pkg.sumberDana}
-                          </span>
-                        </td>
-
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <span className="font-mono font-extrabold text-emerald-700 tabular-nums block">
-                            Rp {formatRp(totalPkg)}
-                          </span>
-                          <span className="text-[10px] text-slate-500 font-mono tabular-nums">
-                            @{formatRp(pkg.lamaHari * pkg.biayaPerHari + pkg.transportPP)}/org
-                          </span>
-                        </td>
-
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                              isLunas
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border border-amber-200'
-                            }`}
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(pkg.id)}
+                            title="Hapus Paket SPT"
+                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer"
                           >
-                            {isLunas ? (
-                              <CheckCircle2 className="w-3 h-3" />
-                            ) : (
-                              <Clock className="w-3 h-3" />
-                            )}
-                            <span>{pkg.statusBayar}</span>
-                          </span>
-                        </td>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
 
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                          <div className="flex flex-col items-center gap-1.5">
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onOpenPackageView(pkg.id, 'dokumen-spt')
-                                }
-                                className="px-2 py-1 rounded bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-[11px] cursor-pointer"
-                              >
-                                SPT/SPD
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onOpenPackageView(pkg.id, 'laporan-visual')
-                                }
-                                className="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[11px] cursor-pointer"
-                              >
-                                Laporan
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onOpenPackageView(pkg.id, 'kwitansi')
-                                }
-                                className="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-bold text-[11px] cursor-pointer"
-                              >
-                                Kwitansi
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onOpenPackageView(pkg.id, 'daftar-bayar')
-                                }
-                                className="px-2 py-1 rounded bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-white font-bold text-[11px] cursor-pointer"
-                              >
-                                Bayar
-                              </button>
-                            </div>
-
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => onEditPackage(pkg)}
-                                className="px-2.5 py-1 rounded bg-slate-100 hover:bg-[#0F294A] text-slate-700 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <FilePenLine className="w-3 h-3" />
-                                <span>Edit Isian</span>
-                              </button>
-
-                              {confirmDeleteId === pkg.id ? (
-                                <span className="inline-flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      onDeletePackage(pkg.id);
-                                      setConfirmDeleteId(null);
-                                    }}
-                                    className="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] cursor-pointer"
-                                  >
-                                    Ya, Hapus
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1 rounded bg-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer"
-                                  >
-                                    Batal
-                                  </button>
+                  {/* Detail Rincian Personel & SPD */}
+                  {isExpanded && (
+                    <div className="mt-3 border border-slate-200 rounded-xl bg-slate-50 overflow-hidden">
+                      <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex flex-wrap justify-between items-center text-[11px] font-bold text-[#0F294A]">
+                        <span>
+                          Rincian Pelaksana SPD — {pkg.nomorSpt}
+                        </span>
+                        <span className="font-mono text-slate-600 tabular-nums">
+                          Uang Harian: Rp {formatRp(pkg.biayaPerHari)}/hr · Transport PP: Rp{' '}
+                          {formatRp(pkg.transportPP)}
+                        </span>
+                      </div>
+                      <div className="divide-y divide-slate-200 bg-white">
+                        {pkg.petugas.map((pet, pIdx) => {
+                          const asn = getASNByNo(asnDatabase, pet.asnNo);
+                          return (
+                            <div
+                              key={pet.nomorSpd}
+                              className="px-4 py-2 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs"
+                            >
+                              <div className="sm:col-span-4 font-mono text-[11px] font-bold text-blue-800 break-all">
+                                {pIdx + 1}. {pet.nomorSpd}
+                              </div>
+                              <div className="sm:col-span-4">
+                                <span className="font-bold text-slate-800 block">
+                                  {asn.nama}
                                 </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(pkg.id)}
-                                  title="Hapus Paket SPT"
-                                  className="p-1.5 rounded text-rose-500 hover:bg-rose-50 cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-
-                      {/* Baris Rincian Personel & SPD */}
-                      {isExpanded && (
-                        <tr className="bg-slate-50/90">
-                          <td colSpan={7} className="p-4">
-                            <div className="border border-slate-200 rounded-xl bg-white overflow-hidden">
-                              <div className="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap justify-between items-center text-[11px] font-bold text-[#0F294A]">
-                                <span>
-                                  Rincian Pelaksana SPD untuk SPT {pkg.nomorSpt}
-                                </span>
-                                <span className="font-mono text-slate-600">
-                                  Uang Harian: Rp {formatRp(pkg.biayaPerHari)}/hr · Transport PP: Rp{' '}
-                                  {formatRp(pkg.transportPP)}
+                                <span className="text-[10px] font-mono text-slate-500">
+                                  NIP. {asn.nip} · Rek. {asn.rekening}
                                 </span>
                               </div>
-                              <table className="w-full text-xs">
-                                <thead>
-                                  <tr className="border-b border-slate-200 text-[10px] uppercase text-slate-500 bg-slate-50">
-                                    <th className="py-2 px-3 text-center">No</th>
-                                    <th className="py-2 px-3">Nomor SPD</th>
-                                    <th className="py-2 px-3">Nama Pelaksana & NIP</th>
-                                    <th className="py-2 px-3">Rekening Bank NTT</th>
-                                    <th className="py-2 px-3 text-right">Bruto</th>
-                                    <th className="py-2 px-3 text-right">Neto</th>
-                                    <th className="py-2 px-3 text-center">Status Tx</th>
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                  {pkg.petugas.map((pet, pIdx) => {
-                                    const asn = getASNByNo(
-                                      asnDatabase,
-                                      pet.asnNo
-                                    );
-                                    return (
-                                      <tr key={pet.nomorSpd}>
-                                        <td className="py-2 px-3 text-center font-bold text-slate-500">
-                                          {pIdx + 1}
-                                        </td>
-                                        <td className="py-2 px-3 font-mono font-bold text-blue-800">
-                                          {pet.nomorSpd}
-                                        </td>
-                                        <td className="py-2 px-3">
-                                          <span className="font-bold text-slate-800 block">
-                                            {asn.nama}
-                                          </span>
-                                          <span className="text-[10px] font-mono text-slate-500">
-                                            NIP. {asn.nip}
-                                          </span>
-                                        </td>
-                                        <td className="py-2 px-3 font-mono text-slate-700">
-                                          {asn.rekening}
-                                        </td>
-                                        <td className="py-2 px-3 text-right font-mono tabular-nums">
-                                          Rp {formatRp(pet.bruto)}
-                                        </td>
-                                        <td className="py-2 px-3 text-right font-mono font-bold text-emerald-700 tabular-nums">
-                                          Rp {formatRp(pet.neto)}
-                                        </td>
-                                        <td className="py-2 px-3 text-center font-bold">
-                                          {pet.statusTx === 'Berhasil' ? (
-                                            <span className="text-emerald-700">
-                                              TERTRANSFER
-                                            </span>
-                                          ) : (
-                                            <span className="text-amber-700">
-                                              PENDING
-                                            </span>
-                                          )}
-                                        </td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
+                              <div className="sm:col-span-2 text-left sm:text-right font-mono font-bold text-emerald-700 tabular-nums">
+                                Rp {formatRp(pet.neto)}
+                              </div>
+                              <div className="sm:col-span-2 text-left sm:text-right font-bold text-[11px]">
+                                {pet.statusTx === 'Berhasil' ? (
+                                  <span className="text-emerald-700">
+                                    TERTRANSFER
+                                  </span>
+                                ) : (
+                                  <span className="text-amber-700">PENDING</span>
+                                )}
+                              </div>
                             </div>
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* Dokumen Cetak Rekapan Resmi */}
+      {/* Dokumen Cetak Rekapan Resmi (A4 Landscape) */}
       {showPrintPreview && (
-        <div className="official-paper print-container max-w-6xl mx-auto p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-300 text-[11px] leading-snug">
-          <OfficialKopSurat />
+        <div className="official-paper official-paper-landscape print-container mx-auto p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-300 text-[10.5px] leading-snug">
+          <OfficialKopSurat compact />
 
           <div className="text-center mb-4">
             <h3 className="text-sm font-bold underline uppercase tracking-wider">
@@ -674,21 +621,23 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
             </h3>
             <p className="text-xs font-bold mt-0.5">
               TAHUN ANGGARAN 2026 · BIDANG:{' '}
-              {bidangFilter === 'Semua' ? 'SELURUH BIDANG DPUPR' : bidangFilter.toUpperCase()}
+              {bidangFilter === 'Semua'
+                ? 'SELURUH BIDANG DPUPR'
+                : bidangFilter.toUpperCase()}
             </p>
           </div>
 
-          <table className="official-table text-[10px] mb-4">
+          <table className="official-table table-fixed text-[10px] mb-4">
             <thead>
               <tr className="bg-slate-100 text-center font-bold">
-                <th>NO</th>
-                <th>NOMOR SPT & DAFTAR SPD</th>
-                <th>PELAKSANA (ASN)</th>
-                <th>MAKSUD & TUJUAN</th>
-                <th>TANGGAL / HARI</th>
-                <th>KODE REKENING DPA</th>
-                <th>TOTAL BRUTO (Rp)</th>
-                <th>STATUS</th>
+                <th className="w-[4%]">NO</th>
+                <th className="w-[18%]">NOMOR SPT & SPD</th>
+                <th className="w-[16%]">PELAKSANA (ASN)</th>
+                <th className="w-[21%]">MAKSUD & TUJUAN</th>
+                <th className="w-[12%]">TANGGAL / HARI</th>
+                <th className="w-[14%]">KODE REKENING DPA</th>
+                <th className="w-[9%]">TOTAL (Rp)</th>
+                <th className="w-[6%]">STATUS</th>
               </tr>
             </thead>
             <tbody>
@@ -697,21 +646,20 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
                 return (
                   <tr key={pkg.id}>
                     <td className="text-center">{idx + 1}.</td>
-                    <td className="font-mono">
+                    <td className="font-mono break-words">
                       <strong>SPT: {pkg.nomorSpt}</strong>
-                      <br />
                       {pkg.petugas.map((p) => (
                         <div key={p.nomorSpd}>SPD: {p.nomorSpd}</div>
                       ))}
                     </td>
-                    <td>
+                    <td className="break-words">
                       {pkg.petugas.map((p, i) => (
                         <div key={p.nomorSpd}>
                           {i + 1}. {getASNByNo(asnDatabase, p.asnNo).nama}
                         </div>
                       ))}
                     </td>
-                    <td>
+                    <td className="break-words">
                       {pkg.maksud}
                       <br />
                       <strong>
@@ -724,7 +672,7 @@ export const RekapPerjadinView: React.FC<RekapPerjadinViewProps> = ({
                       s/d {pkg.tglKembali}
                       <br />({pkg.lamaHari} Hari)
                     </td>
-                    <td className="font-mono">{pkg.kodeRekening}</td>
+                    <td className="font-mono break-all">{pkg.kodeRekening}</td>
                     <td className="text-right font-bold tabular-nums">
                       Rp {formatRp(totalPkg)}
                     </td>
