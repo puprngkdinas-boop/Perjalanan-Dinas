@@ -10,6 +10,11 @@ import firebaseConfig from '../../firebase-applet-config.json';
 
 export const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'] as const;
 
+export const OAUTH_SETUP_INFO = {
+  projectId: firebaseConfig.projectId,
+  clientId: firebaseConfig.oAuthClientId,
+} as const;
+
 export interface GoogleAccountProfile {
   email: string;
   displayName: string;
@@ -51,7 +56,7 @@ function formatFirebaseAuthError(err: unknown): string {
     case 'auth/cancelled-popup-request':
       return 'Permintaan pop-up login sebelumnya dibatalkan karena ada klik baru. Silakan coba sekali lagi.';
     case 'auth/unauthorized-domain':
-      return `Domain aplikasi ini (${window.location.hostname}) belum terdaftar di Firebase Auth Authorized Domains. Gunakan "Login OAuth Alternatif" atau buka dari URL resmi aplikasi.`;
+      return `Domain kustom (${window.location.hostname}) belum didaftarkan di Firebase Auth & Google Cloud OAuth (origin_mismatch). Daftarkan origin "${window.location.origin}" di Google Cloud Console & Firebase Console sesuai panduan di bawah, atau buka aplikasi dari URL Shared AI Studio (*.run.app).`;
     case 'auth/operation-not-allowed':
       return 'Login Google belum diaktifkan pada konfigurasi Firebase Auth proyek ini.';
     case 'auth/network-request-failed':

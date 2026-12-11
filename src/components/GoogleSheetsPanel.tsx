@@ -16,6 +16,7 @@ import {
   ChevronUp,
   TableProperties,
   KeyRound,
+  Copy,
 } from 'lucide-react';
 import { ASNEmployee, DPABudgetItem, SPTPackage } from '../types';
 import {
@@ -23,6 +24,7 @@ import {
   getAccessToken,
   GoogleAccountProfile,
   logout,
+  OAUTH_SETUP_INFO,
 } from '../services/googleAuth';
 import {
   buildSafeSpreadsheetUrl,
@@ -533,6 +535,28 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     sheetMeta?.sheets.filter((s) => s.title !== 'SIM_SPPD_DATA') || [];
 
   const activeError = panelError || authError;
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.hostname : '';
+  const currentOrigin =
+    typeof window !== 'undefined' ? window.location.origin : '';
+  const isCustomDomain =
+    Boolean(currentHost) &&
+    !/^(localhost|127\.0\.0\.1)$|\.(run\.app|firebaseapp\.com|web\.app)$/i.test(
+      currentHost
+    );
+  const showOriginGuide =
+    isCustomDomain &&
+    (needsAuth ||
+      /origin_mismatch|unauthorized-domain|domain kustom/i.test(activeError));
+
+  const copyText = (text: string, label: string) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => onNotify(`${label} disalin: ${text}`, 'info'),
+        () => onNotify(`Salin manual: ${text}`, 'info')
+      );
+    }
+  };
 
   return (
     <>
@@ -708,6 +732,81 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
                 >
                   <X className="w-4 h-4" />
                 </button>
+              </div>
+            )}
+
+            {/* Panduan Domain Kustom (Error 400: origin_mismatch / unauthorized-domain) */}
+            {showOriginGuide && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-2.5 text-xs text-slate-700">
+                <p className="font-extrabold text-[#0F294A]">
+                  Terdeteksi Domain Kustom ({currentHost}) — Perlu Daftarkan Origin OAuth Agar Login Google Tidak Error 400 (origin_mismatch)
+                </p>
+                <p className="text-[11px] leading-relaxed">
+                  Google OAuth memblokir login dari domain baru yang belum didaftarkan di Google Cloud Console &amp; Firebase Console. Tambahkan domain berikut agar login Google berfungsi langsung di <strong>{currentHost}</strong>:
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
+                  <div className="bg-white rounded-lg border border-blue-200 p-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-bold text-slate-500">
+                        1. Authorized JavaScript origin (Google Cloud OAuth)
+                      </span>
+                      <code className="font-mono font-bold text-[#0F294A] break-all">
+                        {currentOrigin}
+                      </code>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(currentOrigin, 'Origin OAuth')}
+                      className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[#0F294A] shrink-0 cursor-pointer"
+                      title="Salin Origin"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="bg-white rounded-lg border border-blue-200 p-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-bold text-slate-500">
+                        2. Authorized domain (Firebase Auth)
+                      </span>
+                      <code className="font-mono font-bold text-[#0F294A] break-all">
+                        {currentHost}
+                      </code>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(currentHost, 'Domain Firebase')}
+                      className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[#0F294A] shrink-0 cursor-pointer"
+                      title="Salin Domain"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                  <a
+                    href={`https://console.cloud.google.com/apis/credentials/oauthclient/${encodeURIComponent(
+                      OAUTH_SETUP_INFO.clientId
+                    )}?project=${encodeURIComponent(OAUTH_SETUP_INFO.projectId)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-[#0F294A] hover:bg-blue-900 text-white font-bold inline-flex items-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3 h-3 text-amber-400" />
+                    <span>Buka OAuth Client di Google Cloud</span>
+                  </a>
+                  <a
+                    href={`https://console.firebase.google.com/project/${encodeURIComponent(
+                      OAUTH_SETUP_INFO.projectId
+                    )}/authentication/settings`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-[#0F294A] hover:bg-blue-100 font-bold inline-flex items-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3 h-3 text-blue-700" />
+                    <span>Buka Authorized Domains Firebase</span>
+                  </a>
+                </div>
               </div>
             )}
 
