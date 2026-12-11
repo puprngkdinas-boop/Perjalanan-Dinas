@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Landmark,
   PlusCircle,
@@ -9,9 +9,16 @@ import {
   TrendingUp,
   MapPin,
   FilePenLine,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { ActiveMenuTab, ASNEmployee, DPABudgetItem, SPTPackage } from '../types';
 import { formatRp, getASNByNo } from '../utils/formatters';
+import { GoogleAccountProfile } from '../services/googleAuth';
+import {
+  DashboardSyncPayload,
+  SpreadsheetMeta,
+} from '../services/googleSheetsService';
+import { GoogleSheetsPanel } from './GoogleSheetsPanel';
 
 interface DashboardViewProps {
   sptPackages: SPTPackage[];
@@ -20,6 +27,26 @@ interface DashboardViewProps {
   onSwitchTab: (tab: ActiveMenuTab) => void;
   onOpenPackageView: (pkgId: string, targetTab: ActiveMenuTab) => void;
   onEditPackage: (pkg: SPTPackage) => void;
+  googleAccount: GoogleAccountProfile | null;
+  needsAuth: boolean;
+  isSigningIn: boolean;
+  authError: string;
+  onClearAuthError: () => void;
+  onGoogleSignIn: (forceConsent?: boolean) => Promise<void>;
+  onGoogleSignInGis: () => Promise<void>;
+  onAuthExpired: () => void;
+  sheetMeta: SpreadsheetMeta | null;
+  onSheetMetaChange: (meta: SpreadsheetMeta | null) => void;
+  autoSyncEnabled: boolean;
+  onAutoSyncEnabledChange: (enabled: boolean) => void;
+  lastSyncInfo: string;
+  onLastSyncInfoChange: (info: string) => void;
+  onApplyImportedData: (
+    payload: Partial<DashboardSyncPayload>,
+    summary: string
+  ) => void;
+  onNotify: (msg: string, type?: 'success' | 'info' | 'warning') => void;
+  sheetsFocusTrigger?: number;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -29,8 +56,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSwitchTab,
   onOpenPackageView,
   onEditPackage,
+  googleAccount,
+  needsAuth,
+  isSigningIn,
+  authError,
+  onClearAuthError,
+  onGoogleSignIn,
+  onGoogleSignInGis,
+  onAuthExpired,
+  sheetMeta,
+  onSheetMetaChange,
+  autoSyncEnabled,
+  onAutoSyncEnabledChange,
+  lastSyncInfo,
+  onLastSyncInfoChange,
+  onApplyImportedData,
+  onNotify,
+  sheetsFocusTrigger = 0,
 }) => {
   const [hoveredBar, setHoveredBar] = useState<string | null>(null);
+  const [sheetsExpandTrigger, setSheetsExpandTrigger] = useState<number>(0);
+  const sheetsSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (sheetsFocusTrigger > 0) {
+      setSheetsExpandTrigger((prev) => prev + 1);
+      sheetsSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [sheetsFocusTrigger]);
 
   const totalSpdCount = sptPackages.reduce(
     (acc, p) => acc + p.petugas.length,
@@ -118,7 +174,47 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <Printer className="w-4 h-4 text-amber-300" />
             <span>Cetak Dokumen</span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSheetsExpandTrigger((prev) => prev + 1);
+              sheetsSectionRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            }}
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/40 text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <ArrowLeftRight className="w-4 h-4 text-emerald-300" />
+            <span>Google Sheets</span>
+          </button>
         </div>
+      </div>
+
+      {/* Panel Sinkronisasi 2 Arah Google Sheets */}
+      <div ref={sheetsSectionRef} className="scroll-mt-4">
+        <GoogleSheetsPanel
+          googleAccount={googleAccount}
+          needsAuth={needsAuth}
+          isSigningIn={isSigningIn}
+          authError={authError}
+          onClearAuthError={onClearAuthError}
+          onGoogleSignIn={onGoogleSignIn}
+          onGoogleSignInGis={onGoogleSignInGis}
+          onAuthExpired={onAuthExpired}
+          sptPackages={sptPackages}
+          asnDatabase={asnDatabase}
+          dpaBudgets={dpaBudgets}
+          sheetMeta={sheetMeta}
+          onSheetMetaChange={onSheetMetaChange}
+          autoSyncEnabled={autoSyncEnabled}
+          onAutoSyncEnabledChange={onAutoSyncEnabledChange}
+          lastSyncInfo={lastSyncInfo}
+          onLastSyncInfoChange={onLastSyncInfoChange}
+          onApplyImportedData={onApplyImportedData}
+          onNotify={onNotify}
+          expandTrigger={sheetsExpandTrigger}
+        />
       </div>
 
       {/* 4 Kartu KPI Live dari DPA & Paket SPT */}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import {
   ActiveMenuTab,
@@ -13,6 +13,20 @@ import {
   initialDPABudgets,
   initialSPTPackages,
 } from './mockData';
+import {
+  clearAccessToken,
+  getAccessToken,
+  GoogleAccountProfile,
+  googleSignIn,
+  googleSignInWithGis,
+  initAuth,
+} from './services/googleAuth';
+import {
+  DashboardSyncPayload,
+  SheetsAuthError,
+  SpreadsheetMeta,
+  syncDashboardToSpreadsheet,
+} from './services/googleSheetsService';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
@@ -84,7 +98,36 @@ export default function App() {
   const [editingPackage, setEditingPackage] = useState<SPTPackage | null>(null);
   const [rekapKodeRekFilter, setRekapKodeRekFilter] = useState<string>('');
 
+  const [googleAccount, setGoogleAccount] =
+    useState<GoogleAccountProfile | null>(null);
+  const [needsAuth, setNeedsAuth] = useState<boolean>(true);
+  const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string>('');
+  const [connectedSheetMeta, setConnectedSheetMeta] =
+    useState<SpreadsheetMeta | null>(null);
+  const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(false);
+  const [lastSheetSyncInfo, setLastSheetSyncInfo] = useState<string>('');
+  const [sheetsFocusTrigger, setSheetsFocusTrigger] = useState<number>(0);
+
+  const skipNextAutoSyncRef = useRef<boolean>(false);
+  const prevSyncSigRef = useRef<string>('');
+
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = initAuth(
+      (account) => {
+        setGoogleAccount(account);
+        setNeedsAuth(false);
+        setAuthError('');
+      },
+      (account) => {
+        setGoogleAccount(account);
+        setNeedsAuth(true);
+      }
+    );
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     try {
@@ -143,6 +186,72 @@ export default function App() {
     },
     []
   );
+
+  useEffect(() => {
+    const sig = JSON.stringify({ sptPackages, asnDatabase, dpaBudgets });
+    if (!autoSyncEnabled || needsAuth || !connectedSheetMeta) {
+      prevSyncSigRef.current = sig;
+      return;
+    }
+
+    if (skipNextAutoSyncRef.current) {
+      skipNextAutoSyncRef.current = false;
+      prevSyncSigRef.current = sig;
+      return;
+    }
+
+    if (prevSyncSigRef.current === sig) return;
+    prevSyncSigRef.current = sig;
+
+    const token = getAccessToken();
+    if (!token) return;
+
+    const timer = setTimeout(() => {
+      syncDashboardToSpreadsheet(
+        token,
+        connectedSheetMeta.spreadsheetId,
+        connectedSheetMeta.sheets.map((s) => s.title),
+        { sptPackages, asnDatabase, dpaBudgets }
+      )
+        .then((updatedMeta) => {
+          setConnectedSheetMeta(updatedMeta);
+          const time = new Date().toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          setLastSheetSyncInfo(`Auto-sync ke Sheets pukul ${time}`);
+          addToast(
+            `Perubahan otomatis tersinkron ke "${updatedMeta.title}".`,
+            'info'
+          );
+        })
+        .catch((err) => {
+          if (err instanceof SheetsAuthError) {
+            clearAccessToken();
+            setAutoSyncEnabled(false);
+            setNeedsAuth(true);
+            setAuthError(err.message);
+            addToast(err.message, 'warning');
+          } else {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : 'Auto-sync ke Google Sheets gagal.';
+            addToast(msg, 'warning');
+          }
+        });
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [
+    autoSyncEnabled,
+    needsAuth,
+    connectedSheetMeta,
+    sptPackages,
+    asnDatabase,
+    dpaBudgets,
+    addToast,
+  ]);
 
   const activePackage =
     sptPackages.find((p) => p.id === activeSptId) || sptPackages[0];
@@ -314,6 +423,70 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  const handleGoogleSignIn = async (forceConsent = false) => {
+    setIsSigningIn(true);
+    setAuthError('');
+    try {
+      const result = await googleSignIn(forceConsent);
+      setGoogleAccount(result.account);
+      setNeedsAuth(false);
+      setAuthError('');
+      addToast(
+        `Terhubung dengan akun Google ${result.account.email || ''}.`,
+        'success'
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal masuk dengan Google. Coba lagi.';
+      setAuthError(msg);
+      addToast(msg, 'warning');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleGoogleSignInGis = async () => {
+    setIsSigningIn(true);
+    setAuthError('');
+    try {
+      const result = await googleSignInWithGis(true);
+      setGoogleAccount(result.account);
+      setNeedsAuth(false);
+      setAuthError('');
+      addToast('Otorisasi Google Sheets berhasil!', 'success');
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal otorisasi alternatif Google Sheets.';
+      setAuthError(msg);
+      addToast(msg, 'warning');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleApplyImportedData = (
+    payload: Partial<DashboardSyncPayload>,
+    summary: string
+  ) => {
+    skipNextAutoSyncRef.current = true;
+    if (payload.asnDatabase && payload.asnDatabase.length > 0) {
+      setAsnDatabase(payload.asnDatabase);
+    }
+    if (payload.dpaBudgets && payload.dpaBudgets.length > 0) {
+      setDpaBudgets(payload.dpaBudgets);
+    }
+    if (payload.sptPackages) {
+      setSptPackages(payload.sptPackages);
+      setActiveSptId(payload.sptPackages[0]?.id || '');
+      setEditingPackage(null);
+    }
+    addToast(`Data berhasil ditarik dari Google Sheets: ${summary}`, 'success');
+  };
+
   const isOutputTab =
     activeTab === 'dokumen-spt' ||
     activeTab === 'laporan-visual' ||
@@ -340,6 +513,12 @@ export default function App() {
           activeSptId={activePackage?.id || activeSptId}
           onSelectActiveSpt={handleSelectActiveSpt}
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          isSheetsConnected={Boolean(connectedSheetMeta && !needsAuth)}
+          onOpenSheets={() => {
+            setActiveTab('dashboard');
+            setSidebarOpen(false);
+            setSheetsFocusTrigger((prev) => prev + 1);
+          }}
         />
 
         <main className="app-main flex-1 overflow-y-auto p-4 sm:p-6">
@@ -351,6 +530,32 @@ export default function App() {
               onSwitchTab={handleSelectTab}
               onOpenPackageView={handleOpenPackageView}
               onEditPackage={handleEditPackage}
+              googleAccount={googleAccount}
+              needsAuth={needsAuth}
+              isSigningIn={isSigningIn}
+              authError={authError}
+              onClearAuthError={() => setAuthError('')}
+              onGoogleSignIn={handleGoogleSignIn}
+              onGoogleSignInGis={handleGoogleSignInGis}
+              onAuthExpired={() => setNeedsAuth(true)}
+              sheetMeta={connectedSheetMeta}
+              onSheetMetaChange={setConnectedSheetMeta}
+              autoSyncEnabled={autoSyncEnabled}
+              onAutoSyncEnabledChange={(enabled) => {
+                if (enabled) {
+                  prevSyncSigRef.current = JSON.stringify({
+                    sptPackages,
+                    asnDatabase,
+                    dpaBudgets,
+                  });
+                }
+                setAutoSyncEnabled(enabled);
+              }}
+              lastSyncInfo={lastSheetSyncInfo}
+              onLastSyncInfoChange={setLastSheetSyncInfo}
+              onApplyImportedData={handleApplyImportedData}
+              onNotify={addToast}
+              sheetsFocusTrigger={sheetsFocusTrigger}
             />
           )}
 
