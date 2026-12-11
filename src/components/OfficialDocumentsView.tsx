@@ -269,117 +269,339 @@ export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
     return (
       <div
         key={petugas.nomorSpd}
+        style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
         className={
           idx > 0 ? 'pt-8 mt-8 border-t-2 border-dashed border-slate-300 print:border-0 print:pt-0 print:mt-0 print:break-before-page' : ''
         }
       >
         {idx > 0 && <OfficialKopSurat />}
 
-        <div className="flex justify-end mb-3 text-xs">
-          <table>
-            <tbody>
-              <tr>
-                <td className="w-24">Lembar Ke</td>
-                <td>: {idx + 1} (dari {totalCount})</td>
-              </tr>
-              <tr>
-                <td>Kode No.</td>
-                <td>: {pkg.kodeKlasifikasi}</td>
-              </tr>
-              <tr>
-                <td>Nomor</td>
-                <td className="font-bold">: {petugas.nomorSpd}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
         <div className="text-center mb-4">
-          <h3 className="text-base font-bold underline uppercase tracking-wider">
+          <h3 className="text-[15px] font-bold underline uppercase tracking-wide">
             SURAT PERJALANAN DINAS (SPD)
           </h3>
-          <p className="font-bold">NOMOR : {petugas.nomorSpd}</p>
+          <p className="text-[12.5px] font-medium">
+            NOMOR : {petugas.nomorSpd}
+          </p>
+          {totalCount > 1 && (
+            <p className="text-[10px] text-slate-500 mt-0.5 no-print">
+              Lembar {idx + 1} dari {totalCount} Petugas
+            </p>
+          )}
         </div>
 
-        <table className="official-table text-[12px]">
+        <table className="official-table table-fixed text-[12px] leading-snug">
           <tbody>
+            {/* 1. Pejabat Pemberi Tugas */}
             <tr>
-              <td className="w-8 text-center">1.</td>
-              <td className="w-5/12">Pejabat Pemberi Tugas</td>
-              <td>Pengguna Anggaran</td>
-            </tr>
-            <tr>
-              <td className="text-center">2.</td>
-              <td>Nama / NIP Pegawai yang diperintahkan</td>
-              <td>
-                <strong>{asn.nama}</strong>
-                <br />
-                NIP. {asn.nip}
+              <td className="w-[41%]">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">1.</td>
+                      <td>Pejabat Pemberi Tugas</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="w-[59%]">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>Pengguna Anggaran</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
             </tr>
+
+            {/* 2. Nama pegawai yang diperintahkan */}
             <tr>
-              <td className="text-center">3.</td>
               <td>
-                a. Pangkat dan Golongan
-                <br />
-                b. Jabatan / Instansi
-                <br />
-                c. Tingkat menurut perjalanan dinas
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">2.</td>
+                      <td>Nama pegawai yang diperintahkan</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
               <td>
-                a. {asn.pangkat}
-                <br />
-                b. {asn.jabatan}
-                <br />
-                c. <strong>{asn.tingkat}</strong>
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td className="uppercase">{asn.nama}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 3. Pangkat, Jabatan, Tingkat */}
+            <tr>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">3.</td>
+                      <td className="w-5">a.</td>
+                      <td>Pangkat dan Golongan</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{asn.pangkat}</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
             </tr>
             <tr>
-              <td className="text-center">4.</td>
-              <td>Maksud perjalanan dinas</td>
-              <td>{pkg.maksud}</td>
-            </tr>
-            <tr>
-              <td className="text-center">5.</td>
-              <td>Alat angkut yang dipergunakan</td>
-              <td>{pkg.alatAngkut}</td>
-            </tr>
-            <tr>
-              <td className="text-center">6.</td>
-              <td>
-                a. Tempat berangkat
-                <br />
-                b. Tempat tujuan
+              <td className="spd-row-mid spd-jabatan-cell">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6" />
+                      <td className="w-5">b.</td>
+                      <td>Jabatan</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
-              <td>
-                a. {pkg.tempatBerangkat}
-                <br />
-                b. <strong>{pkg.tujuanList.map((t) => t.desa).join(', ')}</strong>
-              </td>
-            </tr>
-            <tr>
-              <td className="text-center">7.</td>
-              <td>
-                a. Lamanya perjalanan dinas
-                <br />
-                b. Tanggal berangkat
-                <br />
-                c. Tanggal harus kembali
-              </td>
-              <td>
-                a. {pkg.lamaHari} ({lamaTerbilang}) Hari
-                <br />
-                b. {pkg.tglBerangkat}
-                <br />
-                c. {pkg.tglKembali}
+              <td className="spd-row-mid spd-jabatan-cell">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{asn.jabatan}</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
             </tr>
             <tr>
-              <td rowSpan={2} className="text-center">
-                8.
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6" />
+                      <td className="w-5">c.</td>
+                      <td>Tingkat menurut perjalanan dinas</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
-              <td className="spd-pengikut-label">Pengikut</td>
-              <td className="spd-pengikut-label">:</td>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{asn.tingkat}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 4. Maksud perjalanan dinas */}
+            <tr>
+              <td className="spd-maksud-cell">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">4.</td>
+                      <td>Maksud perjalanan dinas</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-maksud-cell">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.maksud}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 5. Alat angkut yang dipergunakan */}
+            <tr>
+              <td>
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">5.</td>
+                      <td>Alat angkut yang dipergunakan</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td>
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.alatAngkut}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 6. Tempat berangkat & Tempat tujuan */}
+            <tr>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">6.</td>
+                      <td className="w-5">a.</td>
+                      <td>Tempat berangkat</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.tempatBerangkat}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6" />
+                      <td className="w-5">b.</td>
+                      <td>Tempat tujuan</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.tujuanList.map((t) => t.desa).join(', ')}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 7. Lamanya perjalanan dinas, Tanggal berangkat, Tanggal harus kembali */}
+            <tr>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">7.</td>
+                      <td className="w-5">a.</td>
+                      <td>Lamanya perjalanan dinas</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>
+                        {pkg.lamaHari} ({lamaTerbilang}) Hari
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td className="spd-row-mid">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6" />
+                      <td className="w-5">b.</td>
+                      <td>Tanggal berangkat</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-mid">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.tglBerangkat}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6" />
+                      <td className="w-5">c.</td>
+                      <td>Tanggal harus kembali</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.tglKembali}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 8. Pengikut */}
+            <tr>
+              <td className="spd-pengikut-label">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">8.</td>
+                      <td>Pengikut</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-pengikut-label">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>&nbsp;</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
             </tr>
             <tr>
               <td colSpan={2} className="spd-pengikut-wrap">
@@ -409,42 +631,84 @@ export const OfficialDocumentsView: React.FC<OfficialDocumentsViewProps> = ({
                 </table>
               </td>
             </tr>
+
+            {/* 9. Pembebanan anggaran & Mata anggaran */}
             <tr>
-              <td className="text-center">9.</td>
-              <td>
-                Pembebanan Anggaran
-                <br />
-                a. Instansi
-                <br />
-                b. Mata Anggaran / Kode Rekening
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">9.</td>
+                      <td className="w-5">a.</td>
+                      <td>Pembebanan anggaran</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
-              <td>
-                <br />
-                a. DPA Dinas Pekerjaan Umum Dan Penataan Ruang ({pkg.bidang})
-                <br />
-                b. <strong>{pkg.kodeRekening}</strong>
+              <td className="spd-row-top">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>DPA Dinas Pekerjaan Umum Dan Penataan Ruang</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
             </tr>
             <tr>
-              <td className="text-center">10.</td>
-              <td>Keterangan lain-lain</td>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6" />
+                      <td className="w-5">b.</td>
+                      <td>Mata anggaran</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td className="spd-row-bot">
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>{pkg.kodeRekening}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            {/* 10. Keterangan lain-lain */}
+            <tr>
               <td>
-                Sumber Dana: {pkg.sumberDana} · Kode RUP: {pkg.kodeRup || '-'} · Ref SPT:{' '}
-                {pkg.nomorSpt}
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-6">10.</td>
+                      <td>Keterangan lain-lain</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td>
+                <table className="w-full table-fixed spd-depan-inner">
+                  <tbody>
+                    <tr>
+                      <td className="w-3">:</td>
+                      <td>&nbsp;</td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
             </tr>
           </tbody>
         </table>
 
         <div className="mt-8 flex justify-end">
-          <div className="w-72 text-left">
-            <p>Ditetapkan di : {pkg.tempatBerangkat}</p>
-            <p className="border-b border-black pb-1 mb-2">
-              Pada Tanggal : {pkg.tglTtd}
-            </p>
-            <p className="font-bold leading-snug whitespace-pre-line">
-              {jabatanTtd}
-            </p>
+          <div className="w-72 text-center text-[12px] leading-snug">
+            <p className="whitespace-pre-line">{jabatanTtd}</p>
             <div className="h-16" />
             <p className="font-bold underline uppercase">{namaTtd}</p>
             <p>{pangkatTtd}</p>

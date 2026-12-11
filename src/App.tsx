@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { User } from 'firebase/auth';
 import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import {
   ActiveMenuTab,
@@ -13,6 +14,8 @@ import {
   initialDPABudgets,
   initialSPTPackages,
 } from './mockData';
+import { initAuth, googleSignIn } from './services/googleAuth';
+import { DashboardSyncPayload } from './services/googleSheetsService';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
@@ -84,7 +87,26 @@ export default function App() {
   const [editingPackage, setEditingPackage] = useState<SPTPackage | null>(null);
   const [rekapKodeRekFilter, setRekapKodeRekFilter] = useState<string>('');
 
+  const [googleUser, setGoogleUser] = useState<User | null>(null);
+  const [needsAuth, setNeedsAuth] = useState<boolean>(true);
+  const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
+  const [sheetsFocusTrigger, setSheetsFocusTrigger] = useState<number>(0);
+
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = initAuth(
+      (user) => {
+        setGoogleUser(user);
+        setNeedsAuth(false);
+      },
+      (user) => {
+        setGoogleUser(user);
+        setNeedsAuth(true);
+      }
+    );
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     try {
@@ -311,6 +333,47 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  const handleGoogleSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      const result = await googleSignIn();
+      if (result) {
+        setGoogleUser(result.user);
+        setNeedsAuth(false);
+        addToast(
+          `Terhubung dengan akun Google ${result.user.email || ''}.`,
+          'success'
+        );
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal masuk dengan Google. Coba lagi.';
+      addToast(msg, 'warning');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleApplyImportedData = (
+    payload: Partial<DashboardSyncPayload>,
+    summary: string
+  ) => {
+    if (payload.asnDatabase && payload.asnDatabase.length > 0) {
+      setAsnDatabase(payload.asnDatabase);
+    }
+    if (payload.dpaBudgets && payload.dpaBudgets.length > 0) {
+      setDpaBudgets(payload.dpaBudgets);
+    }
+    if (payload.sptPackages) {
+      setSptPackages(payload.sptPackages);
+      setActiveSptId(payload.sptPackages[0]?.id || '');
+      setEditingPackage(null);
+    }
+    addToast(`Data berhasil ditarik dari Google Sheets: ${summary}`, 'success');
+  };
+
   const isOutputTab =
     activeTab === 'dokumen-spt' ||
     activeTab === 'laporan-visual' ||
@@ -337,6 +400,11 @@ export default function App() {
           activeSptId={activePackage?.id || activeSptId}
           onSelectActiveSpt={handleSelectActiveSpt}
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          onOpenSheets={() => {
+            setActiveTab('dashboard');
+            setSidebarOpen(false);
+            setSheetsFocusTrigger((prev) => prev + 1);
+          }}
         />
 
         <main className="app-main flex-1 overflow-y-auto p-4 sm:p-6">
@@ -348,6 +416,14 @@ export default function App() {
               onSwitchTab={handleSelectTab}
               onOpenPackageView={handleOpenPackageView}
               onEditPackage={handleEditPackage}
+              googleUser={googleUser}
+              needsAuth={needsAuth}
+              isSigningIn={isSigningIn}
+              onGoogleSignIn={handleGoogleSignIn}
+              onAuthExpired={() => setNeedsAuth(true)}
+              onApplyImportedData={handleApplyImportedData}
+              onNotify={addToast}
+              sheetsFocusTrigger={sheetsFocusTrigger}
             />
           )}
 

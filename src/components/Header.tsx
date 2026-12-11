@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, FolderTree } from 'lucide-react';
+import { Menu, FolderTree, FileSpreadsheet } from 'lucide-react';
 import { ActiveMenuTab, SPTPackage } from '../types';
 
 interface HeaderProps {
@@ -8,6 +8,7 @@ interface HeaderProps {
   activeSptId: string;
   onSelectActiveSpt: (id: string) => void;
   onToggleSidebar: () => void;
+  onOpenSheets?: () => void;
 }
 
 const TAB_TITLES: Record<ActiveMenuTab, string> = {
@@ -28,6 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeSptId,
   onSelectActiveSpt,
   onToggleSidebar,
+  onOpenSheets,
 }) => {
   return (
     <header className="bg-white border-b border-slate-200 px-4 sm:px-7 py-3 flex items-center justify-between gap-4 z-10 shadow-sm no-print shrink-0">
@@ -74,6 +76,19 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </select>
         </div>
+
+        {/* Tombol Cepat Google Sheets */}
+        {onOpenSheets && (
+          <button
+            type="button"
+            onClick={onOpenSheets}
+            title="Hubungkan / Sinkronkan Google Sheets"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition-colors cursor-pointer"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+            <span>Google Sheets</span>
+          </button>
+        )}
 
         {/* Profil Operator / Bendahara */}
         <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">

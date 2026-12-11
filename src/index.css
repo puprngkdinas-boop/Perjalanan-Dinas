@@ -26,6 +26,75 @@
   background: #94a3b8;
 }
 
+/* Official Google Sign-In Button Styling */
+.gsi-material-button {
+  user-select: none;
+  appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #747775;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: 'Roboto', 'Plus Jakarta Sans', arial, sans-serif;
+  font-size: 13px;
+  height: 40px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 14px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.218s, border-color 0.218s, box-shadow 0.218s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  max-width: 400px;
+  min-width: min-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gsi-material-button .gsi-material-button-icon {
+  height: 18px;
+  margin-right: 10px;
+  min-width: 18px;
+  width: 18px;
+}
+
+.gsi-material-button .gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.gsi-material-button .gsi-material-button-contents {
+  flex-grow: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.gsi-material-button:disabled {
+  cursor: default;
+  background-color: #ffffff61;
+  border-color: #1f1f1f1f;
+  opacity: 0.65;
+}
+
+.gsi-material-button:not(:disabled):hover {
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  background-color: #f8fafc;
+}
+
 /* Format Kertas Dokumen Resmi Dinas (Ukuran A4) */
 .official-paper {
   font-family: 'Times New Roman', Times, serif;
@@ -60,10 +129,37 @@
   padding-bottom: 2px;
 }
 
+.official-table td.spd-row-top {
+  border-bottom: none;
+  padding-bottom: 1px;
+}
+
+.official-table td.spd-row-mid {
+  border-top: none;
+  border-bottom: none;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+.official-table td.spd-row-bot {
+  border-top: none;
+  padding-top: 1px;
+}
+
 .official-table td.spd-pengikut-wrap {
   border-top: none;
   padding-top: 2px;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
+  padding-left: 34px;
+  padding-right: 12px;
+}
+
+.official-table td.spd-jabatan-cell {
+  padding-bottom: 12px;
+}
+
+.official-table td.spd-maksud-cell {
+  padding-bottom: 22px;
 }
 
 .spd-pengikut-subtable {
@@ -79,6 +175,7 @@
   line-height: 1.35;
 }
 
+.official-table .spd-depan-inner td,
 .official-table .visum-inner-table td,
 .visum-inner-table td {
   border: none !important;
@@ -129,6 +226,35 @@
   .official-table td {
     padding: 3px 5px !important;
     word-break: break-word;
+  }
+
+  .official-table td.spd-row-top {
+    padding-bottom: 1px !important;
+  }
+
+  .official-table td.spd-row-mid {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+  }
+
+  .official-table td.spd-row-bot {
+    padding-top: 1px !important;
+  }
+
+  .official-table td.spd-jabatan-cell {
+    padding-bottom: 12px !important;
+  }
+
+  .official-table td.spd-maksud-cell {
+    padding-bottom: 22px !important;
+  }
+
+  .official-table td.spd-pengikut-label {
+    padding-bottom: 2px !important;
+  }
+
+  .official-table td.spd-pengikut-wrap {
+    padding: 2px 12px 8px 34px !important;
   }
 
   .official-table .spd-pengikut-subtable th,

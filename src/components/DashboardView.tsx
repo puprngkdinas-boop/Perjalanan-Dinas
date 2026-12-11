@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { User } from 'firebase/auth';
 import {
   Landmark,
   PlusCircle,
@@ -9,9 +10,12 @@ import {
   TrendingUp,
   MapPin,
   FilePenLine,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { ActiveMenuTab, ASNEmployee, DPABudgetItem, SPTPackage } from '../types';
 import { formatRp, getASNByNo } from '../utils/formatters';
+import { DashboardSyncPayload } from '../services/googleSheetsService';
+import { GoogleSheetsPanel } from './GoogleSheetsPanel';
 
 interface DashboardViewProps {
   sptPackages: SPTPackage[];
@@ -20,6 +24,17 @@ interface DashboardViewProps {
   onSwitchTab: (tab: ActiveMenuTab) => void;
   onOpenPackageView: (pkgId: string, targetTab: ActiveMenuTab) => void;
   onEditPackage: (pkg: SPTPackage) => void;
+  googleUser: User | null;
+  needsAuth: boolean;
+  isSigningIn: boolean;
+  onGoogleSignIn: () => Promise<void>;
+  onAuthExpired: () => void;
+  onApplyImportedData: (
+    payload: Partial<DashboardSyncPayload>,
+    summary: string
+  ) => void;
+  onNotify: (msg: string, type?: 'success' | 'info' | 'warning') => void;
+  sheetsFocusTrigger?: number;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -29,8 +44,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSwitchTab,
   onOpenPackageView,
   onEditPackage,
+  googleUser,
+  needsAuth,
+  isSigningIn,
+  onGoogleSignIn,
+  onAuthExpired,
+  onApplyImportedData,
+  onNotify,
+  sheetsFocusTrigger = 0,
 }) => {
   const [hoveredBar, setHoveredBar] = useState<string | null>(null);
+  const [sheetsExpandTrigger, setSheetsExpandTrigger] = useState<number>(0);
+  const sheetsSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (sheetsFocusTrigger > 0) {
+      setSheetsExpandTrigger((prev) => prev + 1);
+      sheetsSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [sheetsFocusTrigger]);
 
   const totalSpdCount = sptPackages.reduce(
     (acc, p) => acc + p.petugas.length,
@@ -118,7 +153,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <Printer className="w-4 h-4 text-amber-300" />
             <span>Cetak Dokumen</span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSheetsExpandTrigger((prev) => prev + 1);
+              sheetsSectionRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            }}
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/40 text-white font-semibold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
+            <span>Google Sheets</span>
+          </button>
         </div>
+      </div>
+
+      {/* Panel Koneksi & Sinkronisasi Google Spreadsheets (Posisi Utama) */}
+      <div ref={sheetsSectionRef} className="scroll-mt-4">
+        <GoogleSheetsPanel
+          googleUser={googleUser}
+          needsAuth={needsAuth}
+          isSigningIn={isSigningIn}
+          onGoogleSignIn={onGoogleSignIn}
+          onAuthExpired={onAuthExpired}
+          sptPackages={sptPackages}
+          asnDatabase={asnDatabase}
+          dpaBudgets={dpaBudgets}
+          onApplyImportedData={onApplyImportedData}
+          onNotify={onNotify}
+          expandTrigger={sheetsExpandTrigger}
+        />
       </div>
 
       {/* 4 Kartu KPI Live dari DPA & Paket SPT */}
