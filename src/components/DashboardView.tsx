@@ -37,6 +37,8 @@ interface DashboardViewProps {
   onAuthExpired: () => void;
   sheetMeta: SpreadsheetMeta | null;
   onSheetMetaChange: (meta: SpreadsheetMeta | null) => void;
+  appsScriptUrl: string;
+  onAppsScriptUrlChange: (url: string) => void;
   autoSyncEnabled: boolean;
   onAutoSyncEnabledChange: (enabled: boolean) => void;
   lastSyncInfo: string;
@@ -66,6 +68,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onAuthExpired,
   sheetMeta,
   onSheetMetaChange,
+  appsScriptUrl,
+  onAppsScriptUrlChange,
   autoSyncEnabled,
   onAutoSyncEnabledChange,
   lastSyncInfo,
@@ -207,6 +211,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           dpaBudgets={dpaBudgets}
           sheetMeta={sheetMeta}
           onSheetMetaChange={onSheetMetaChange}
+          appsScriptUrl={appsScriptUrl}
+          onAppsScriptUrlChange={onAppsScriptUrlChange}
           autoSyncEnabled={autoSyncEnabled}
           onAutoSyncEnabledChange={onAutoSyncEnabledChange}
           lastSyncInfo={lastSyncInfo}

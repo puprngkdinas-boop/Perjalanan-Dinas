@@ -925,26 +925,21 @@ function parseSptRowsAndMerge(
     });
 }
 
-export async function pullDashboardFromSpreadsheet(
-  accessToken: string,
-  spreadsheetId: string,
+type TabReader = (tabTitle: string, rangeSuffix?: string) => Promise<string[][]>;
+
+async function pullDashboardWithReader(
   sheetTitles: string[],
+  readTab: TabReader,
   currentState: DashboardSyncPayload
 ): Promise<{
   payload: Partial<DashboardSyncPayload>;
   sourceSummary: string;
 }> {
-  let basePayload: DashboardSyncPayload = { ...currentState };
+  const basePayload: DashboardSyncPayload = { ...currentState };
   const parts: string[] = [];
 
-  // 1. Baca SIM_SPPD_DATA terlebih dahulu sebagai basis detail dokumen/laporan
   if (sheetTitles.includes('SIM_SPPD_DATA')) {
-    const rows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      'SIM_SPPD_DATA',
-      'A2:B500'
-    );
+    const rows = await readTab('SIM_SPPD_DATA', 'A2:B500');
     const joined = rows
       .sort((a, b) => Number(a[0] || 0) - Number(b[0] || 0))
       .map((r) => r[1] || '')
@@ -970,14 +965,8 @@ export async function pullDashboardFromSpreadsheet(
 
   const nextPayload: Partial<DashboardSyncPayload> = {};
 
-  // 2. Baca tab Master_ASN (menggabungkan suntingan langsung user di Google Sheets)
   if (sheetTitles.includes('Master_ASN')) {
-    const asnRows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      'Master_ASN',
-      'A1:Z500'
-    );
+    const asnRows = await readTab('Master_ASN', 'A1:Z500');
     const parsedAsn = parseAsnRows(asnRows);
     if (parsedAsn.length > 0) {
       nextPayload.asnDatabase = parsedAsn;
@@ -988,14 +977,8 @@ export async function pullDashboardFromSpreadsheet(
     nextPayload.asnDatabase = basePayload.asnDatabase;
   }
 
-  // 3. Baca tab Kontrol_DPA
   if (sheetTitles.includes('Kontrol_DPA')) {
-    const dpaRows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      'Kontrol_DPA',
-      'A1:Z500'
-    );
+    const dpaRows = await readTab('Kontrol_DPA', 'A1:Z500');
     const parsedDpa = parseDpaRows(dpaRows);
     if (parsedDpa.length > 0) {
       nextPayload.dpaBudgets = parsedDpa;
@@ -1006,21 +989,10 @@ export async function pullDashboardFromSpreadsheet(
     nextPayload.dpaBudgets = basePayload.dpaBudgets;
   }
 
-  // 4. Baca & gabungkan suntingan langsung di Rekap_SPT_SPD + Rincian_SPD_Petugas
   if (sheetTitles.includes('Rekap_SPT_SPD')) {
-    const rekapRows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      'Rekap_SPT_SPD',
-      'A1:Z500'
-    );
+    const rekapRows = await readTab('Rekap_SPT_SPD', 'A1:Z500');
     const rincianRows = sheetTitles.includes('Rincian_SPD_Petugas')
-      ? await readSheetValues(
-          accessToken,
-          spreadsheetId,
-          'Rincian_SPD_Petugas',
-          'A1:Z500'
-        )
+      ? await readTab('Rincian_SPD_Petugas', 'A1:Z500')
       : [];
 
     if (rekapRows.length > 1) {
@@ -1040,7 +1012,7 @@ export async function pullDashboardFromSpreadsheet(
 
   if (parts.length === 0) {
     throw new Error(
-      'Belum ada data pada tab standar (Rekap_SPT_SPD, Master_ASN, Kontrol_DPA) di spreadsheet ini. Gunakan "Kirim / Sync ke Sheets" terlebih dahulu atau pilih tab Anda pada Pemetaan Fleksibel di bawah.'
+      'Belum ada data pada tab standar (Rekap_SPT_SPD, Master_ASN, Kontrol_DPA) di spreadsheet ini. Gunakan "Kirim Dasbor → Sheets" terlebih dahulu atau pilih tab Anda pada Pemetaan Tab Khusus di bawah.'
     );
   }
 
@@ -1050,16 +1022,31 @@ export async function pullDashboardFromSpreadsheet(
   };
 }
 
+export async function pullDashboardFromSpreadsheet(
+  accessToken: string,
+  spreadsheetId: string,
+  sheetTitles: string[],
+  currentState: DashboardSyncPayload
+): Promise<{
+  payload: Partial<DashboardSyncPayload>;
+  sourceSummary: string;
+}> {
+  return pullDashboardWithReader(
+    sheetTitles,
+    (tab, range) => readSheetValues(accessToken, spreadsheetId, tab, range),
+    currentState
+  );
+}
+
 export interface CustomSheetMapping {
   asnTab?: string;
   dpaTab?: string;
   sptTab?: string;
 }
 
-export async function importFromMappedTabs(
-  accessToken: string,
-  spreadsheetId: string,
+async function importMappedWithReader(
   mapping: CustomSheetMapping,
+  readTab: TabReader,
   currentState: DashboardSyncPayload
 ): Promise<{
   payload: Partial<DashboardSyncPayload>;
@@ -1069,12 +1056,7 @@ export async function importFromMappedTabs(
   const parts: string[] = [];
 
   if (mapping.asnTab) {
-    const rows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      mapping.asnTab,
-      'A1:Z500'
-    );
+    const rows = await readTab(mapping.asnTab, 'A1:Z500');
     const parsedAsn = parseAsnRows(rows);
     if (parsedAsn.length > 0) {
       payload.asnDatabase = parsedAsn;
@@ -1083,12 +1065,7 @@ export async function importFromMappedTabs(
   }
 
   if (mapping.dpaTab) {
-    const rows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      mapping.dpaTab,
-      'A1:Z500'
-    );
+    const rows = await readTab(mapping.dpaTab, 'A1:Z500');
     const parsedDpa = parseDpaRows(rows);
     if (parsedDpa.length > 0) {
       payload.dpaBudgets = parsedDpa;
@@ -1097,12 +1074,7 @@ export async function importFromMappedTabs(
   }
 
   if (mapping.sptTab) {
-    const rows = await readSheetValues(
-      accessToken,
-      spreadsheetId,
-      mapping.sptTab,
-      'A1:Z500'
-    );
+    const rows = await readTab(mapping.sptTab, 'A1:Z500');
     const asnPool = payload.asnDatabase || currentState.asnDatabase;
     if (rows.length > 1) {
       const parsedSpt = parseSptRowsAndMerge(
@@ -1127,5 +1099,330 @@ export async function importFromMappedTabs(
   return {
     payload,
     sourceSummary: parts.join(', '),
+  };
+}
+
+export async function importFromMappedTabs(
+  accessToken: string,
+  spreadsheetId: string,
+  mapping: CustomSheetMapping,
+  currentState: DashboardSyncPayload
+): Promise<{
+  payload: Partial<DashboardSyncPayload>;
+  sourceSummary: string;
+}> {
+  return importMappedWithReader(
+    mapping,
+    (tab, range) => readSheetValues(accessToken, spreadsheetId, tab, range),
+    currentState
+  );
+}
+
+// =========================================================================
+// JEMBATAN APPS SCRIPT WEB APP (OTOMATIS TERHUBUNG TANPA ORIGIN_MISMATCH)
+// =========================================================================
+
+export function validateAppsScriptUrl(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === 'https:' &&
+      parsed.hostname === 'script.google.com' &&
+      /^\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(parsed.pathname)
+    ) {
+      return `${parsed.origin}${parsed.pathname}`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export const APPS_SCRIPT_BRIDGE_CODE = `function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {};
+    var action = p.action || 'meta';
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'read') {
+      var tabName = p.tab || '';
+      var sheet = ss.getSheetByName(tabName);
+      var limit = Math.min(Number(p.limit || 500), 600);
+      return jsonOut({ ok: true, values: readSheetSafe(sheet, limit) });
+    }
+
+    if (action === 'pull') {
+      var tabData = {};
+      ss.getSheets().forEach(function (s) {
+        var name = s.getName();
+        tabData[name] = readSheetSafe(s, 600);
+      });
+      var meta = buildMeta(ss);
+      meta.tabData = tabData;
+      return jsonOut(meta);
+    }
+
+    return jsonOut(buildMeta(ss));
+  } catch (err) {
+    return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (body.action === 'sync' && body.tabs) {
+      var tabNames = Object.keys(body.tabs);
+      tabNames.forEach(function (name) {
+        var rows = body.tabs[name];
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+        sheet.clearContents();
+        var maxCols = rows.reduce(function (m, r) {
+          return Math.max(m, Array.isArray(r) ? r.length : 0);
+        }, 1);
+        var padded = [];
+        var formats = [];
+        for (var i = 0; i < rows.length; i++) {
+          var src = Array.isArray(rows[i]) ? rows[i] : [];
+          var row = [];
+          var fmt = [];
+          for (var j = 0; j < maxCols; j++) {
+            var val = j < src.length && src[j] !== null && src[j] !== undefined ? src[j] : '';
+            row.push(val);
+            fmt.push(typeof val === 'number' ? '0' : '@');
+          }
+          padded.push(row);
+          formats.push(fmt);
+        }
+        var range = sheet.getRange(1, 1, padded.length, maxCols);
+        range.setNumberFormats(formats);
+        range.setValues(padded);
+      });
+      SpreadsheetApp.flush();
+      return jsonOut(buildMeta(ss));
+    }
+
+    return jsonOut({ ok: false, error: 'Aksi tidak dikenal.' });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
+function readSheetSafe(sheet, maxRows) {
+  if (!sheet || sheet.getLastRow() === 0 || sheet.getLastColumn() === 0) {
+    return [];
+  }
+  var r = Math.min(sheet.getLastRow(), maxRows);
+  var c = Math.min(sheet.getLastColumn(), 26);
+  return sheet.getRange(1, 1, r, c).getDisplayValues();
+}
+
+function buildMeta(ss) {
+  return {
+    ok: true,
+    spreadsheetId: ss.getId(),
+    title: ss.getName(),
+    sheets: ss.getSheets().map(function (s) {
+      return {
+        sheetId: s.getSheetId(),
+        title: s.getName(),
+        rowCount: s.getMaxRows(),
+        columnCount: s.getMaxColumns(),
+      };
+    }),
+  };
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+interface AppsScriptResponse {
+  ok?: boolean;
+  error?: string;
+  spreadsheetId?: string;
+  title?: string;
+  sheets?: SheetTabMeta[];
+  values?: string[][];
+  tabData?: Record<string, string[][]>;
+}
+
+async function appsScriptFetch(
+  url: string,
+  init?: RequestInit
+): Promise<AppsScriptResponse> {
+  const safeUrl = validateAppsScriptUrl(url);
+  if (!safeUrl && !url.startsWith('https://script.google.com/macros/s/')) {
+    throw new Error(
+      'URL Web App Apps Script harus berawalan https://script.google.com/macros/s/.../exec'
+    );
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch {
+    throw new Error(
+      'Gagal terhubung ke Web App Apps Script. Pastikan saat Deploy dipilih "Yang memiliki akses: Siapa saja (Anyone)" dan URL Web App berakhiran /exec.'
+    );
+  }
+
+  const text = await res.text();
+  let parsed: AppsScriptResponse;
+  try {
+    parsed = JSON.parse(text) as AppsScriptResponse;
+  } catch {
+    throw new Error(
+      'Apps Script tidak mengembalikan JSON. Pastikan kode jembatan sudah ditempel benar lalu pilih Deploy → Deployment Baru → Aplikasi Web (Akses: Siapa saja).'
+    );
+  }
+
+  if (!res.ok || parsed.ok === false) {
+    throw new Error(
+      parsed.error || `Permintaan Apps Script gagal (HTTP ${res.status}).`
+    );
+  }
+
+  return parsed;
+}
+
+function normalizeBridgeMeta(resp: AppsScriptResponse): SpreadsheetMeta {
+  return {
+    spreadsheetId: resp.spreadsheetId || '',
+    title: resp.title || 'Google Spreadsheet',
+    sheets: (resp.sheets || []).map((s) => ({
+      sheetId: s.sheetId ?? 0,
+      title: s.title || 'Sheet1',
+      rowCount: s.rowCount ?? 1000,
+      columnCount: s.columnCount ?? 26,
+    })),
+  };
+}
+
+export async function fetchAppsScriptMetadata(
+  webAppUrl: string
+): Promise<SpreadsheetMeta> {
+  const safeUrl = validateAppsScriptUrl(webAppUrl);
+  if (!safeUrl) {
+    throw new Error(
+      'Format URL Apps Script tidak valid. Harus berupa https://script.google.com/macros/s/.../exec'
+    );
+  }
+  const resp = await appsScriptFetch(`${safeUrl}?action=meta`);
+  return normalizeBridgeMeta(resp);
+}
+
+export async function readAppsScriptTabValues(
+  webAppUrl: string,
+  tabTitle: string,
+  limit = 20
+): Promise<string[][]> {
+  const safeUrl = validateAppsScriptUrl(webAppUrl);
+  if (!safeUrl) {
+    throw new Error('Format URL Apps Script tidak valid.');
+  }
+  const resp = await appsScriptFetch(
+    `${safeUrl}?action=read&tab=${encodeURIComponent(tabTitle)}&limit=${limit}`
+  );
+  return (resp.values || []).map((row) =>
+    Array.isArray(row) ? row.map((c) => String(c ?? '')) : []
+  );
+}
+
+export async function syncDashboardViaAppsScript(
+  webAppUrl: string,
+  payload: DashboardSyncPayload
+): Promise<SpreadsheetMeta> {
+  const safeUrl = validateAppsScriptUrl(webAppUrl);
+  if (!safeUrl) {
+    throw new Error('Format URL Apps Script tidak valid.');
+  }
+
+  const { rekapRows, rincianRows, asnRows, dpaRows, dataRows } =
+    buildSpreadsheetRows(payload);
+
+  const resp = await appsScriptFetch(safeUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8',
+    },
+    body: JSON.stringify({
+      action: 'sync',
+      tabs: {
+        Rekap_SPT_SPD: rekapRows,
+        Rincian_SPD_Petugas: rincianRows,
+        Master_ASN: asnRows,
+        Kontrol_DPA: dpaRows,
+        SIM_SPPD_DATA: dataRows,
+      },
+    }),
+  });
+
+  return normalizeBridgeMeta(resp);
+}
+
+export async function pullDashboardViaAppsScript(
+  webAppUrl: string,
+  currentState: DashboardSyncPayload
+): Promise<{
+  meta: SpreadsheetMeta;
+  payload: Partial<DashboardSyncPayload>;
+  sourceSummary: string;
+}> {
+  const safeUrl = validateAppsScriptUrl(webAppUrl);
+  if (!safeUrl) {
+    throw new Error('Format URL Apps Script tidak valid.');
+  }
+  const resp = await appsScriptFetch(`${safeUrl}?action=pull`);
+  const meta = normalizeBridgeMeta(resp);
+  const tabData = resp.tabData || {};
+
+  const result = await pullDashboardWithReader(
+    meta.sheets.map((s) => s.title),
+    async (tabTitle, range) => {
+      const rows = tabData[tabTitle] || [];
+      return range === 'A2:B500' ? rows.slice(1) : rows;
+    },
+    currentState
+  );
+
+  return {
+    meta,
+    ...result,
+  };
+}
+
+export async function importMappedViaAppsScript(
+  webAppUrl: string,
+  mapping: CustomSheetMapping,
+  currentState: DashboardSyncPayload
+): Promise<{
+  meta: SpreadsheetMeta;
+  payload: Partial<DashboardSyncPayload>;
+  sourceSummary: string;
+}> {
+  const safeUrl = validateAppsScriptUrl(webAppUrl);
+  if (!safeUrl) {
+    throw new Error('Format URL Apps Script tidak valid.');
+  }
+  const resp = await appsScriptFetch(`${safeUrl}?action=pull`);
+  const meta = normalizeBridgeMeta(resp);
+  const tabData = resp.tabData || {};
+
+  const result = await importMappedWithReader(
+    mapping,
+    async (tabTitle) => tabData[tabTitle] || [],
+    currentState
+  );
+
+  return {
+    meta,
+    ...result,
   };
 }

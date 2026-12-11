@@ -143,6 +143,15 @@ export const googleSignIn = async (
   }
 };
 
+export const isCustomDomainHost = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  if (!host) return false;
+  return !/^(localhost|127\.0\.0\.1)$|\.(run\.app|firebaseapp\.com|web\.app)$/i.test(
+    host
+  );
+};
+
 interface GisTokenResponse {
   access_token?: string;
   error?: string;
@@ -156,11 +165,15 @@ interface GisWindow extends Window {
         initTokenClient: (config: {
           client_id: string;
           scope: string;
+          hint?: string;
           prompt?: string;
           callback: (response: GisTokenResponse) => void;
           error_callback?: (err: { type?: string; message?: string }) => void;
         }) => {
-          requestAccessToken: (overrideConfig?: { prompt?: string }) => void;
+          requestAccessToken: (overrideConfig?: {
+            prompt?: string;
+            hint?: string;
+          }) => void;
         };
       };
     };
@@ -280,6 +293,72 @@ export const googleSignInWithGis = async (
       );
     }
   });
+};
+
+export const trySilentAccessToken = async (
+  loginHint?: string
+): Promise<{
+  account: GoogleAccountProfile;
+  accessToken: string;
+} | null> => {
+  if (cachedAccessToken && cachedProfile) {
+    return { account: cachedProfile, accessToken: cachedAccessToken };
+  }
+  const clientId = firebaseConfig.oAuthClientId;
+  if (!clientId || isCustomDomainHost()) {
+    return null;
+  }
+
+  try {
+    await loadGisScript();
+    const gWin = window as GisWindow;
+    const oauth2 = gWin.google?.accounts?.oauth2;
+    if (!oauth2) return null;
+
+    return await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), 4000);
+      try {
+        const tokenClient = oauth2.initTokenClient({
+          client_id: clientId,
+          scope: SCOPES.join(' '),
+          hint: loginHint || auth.currentUser?.email || undefined,
+          prompt: '',
+          callback: (resp) => {
+            clearTimeout(timer);
+            if (resp.error || !resp.access_token) {
+              resolve(null);
+              return;
+            }
+            cachedAccessToken = resp.access_token;
+            const account: GoogleAccountProfile = {
+              email:
+                loginHint ||
+                auth.currentUser?.email ||
+                'Terhubung Otomatis (Google)',
+              displayName: auth.currentUser?.displayName || 'Akun Google',
+              mode: 'gis',
+            };
+            cachedProfile = account;
+            resolve({ account, accessToken: resp.access_token });
+          },
+          error_callback: () => {
+            clearTimeout(timer);
+            resolve(null);
+          },
+        });
+
+        tokenClient.requestAccessToken({
+          prompt: '',
+          hint: loginHint || auth.currentUser?.email || undefined,
+        });
+      } catch {
+        clearTimeout(timer);
+        resolve(null);
+      }
+    });
+  } catch {
+    return null;
+  }
 };
 
 export const getAccessToken = (): string | null => {

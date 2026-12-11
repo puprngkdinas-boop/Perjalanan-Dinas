@@ -20,12 +20,17 @@ import {
   googleSignIn,
   googleSignInWithGis,
   initAuth,
+  isCustomDomainHost,
+  trySilentAccessToken,
 } from './services/googleAuth';
 import {
   DashboardSyncPayload,
+  fetchAppsScriptMetadata,
   SheetsAuthError,
   SpreadsheetMeta,
   syncDashboardToSpreadsheet,
+  syncDashboardViaAppsScript,
+  validateAppsScriptUrl,
 } from './services/googleSheetsService';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -42,6 +47,26 @@ import { DaftarBayarView } from './components/DaftarBayarView';
 const ASN_STORAGE_KEY = 'sim_sppd_nagekeo_asn_v2';
 const PACKAGES_STORAGE_KEY = 'sim_sppd_nagekeo_packages_v2';
 const DPA_STORAGE_KEY = 'sim_sppd_nagekeo_dpa_v2';
+const APPS_SCRIPT_URL_KEY = 'sim_sppd_apps_script_url_v1';
+const AUTOSYNC_PREF_KEY = 'sim_sppd_autosync_pref_v1';
+
+function loadStoredAppsScriptUrl(): string {
+  try {
+    const raw = localStorage.getItem(APPS_SCRIPT_URL_KEY);
+    if (!raw) return '';
+    return validateAppsScriptUrl(raw) || '';
+  } catch {
+    return '';
+  }
+}
+
+function loadStoredAutoSyncPref(): boolean {
+  try {
+    return localStorage.getItem(AUTOSYNC_PREF_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function loadStoredASN(): ASNEmployee[] {
   try {
@@ -105,14 +130,40 @@ export default function App() {
   const [authError, setAuthError] = useState<string>('');
   const [connectedSheetMeta, setConnectedSheetMeta] =
     useState<SpreadsheetMeta | null>(null);
-  const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(false);
+  const [appsScriptUrl, setAppsScriptUrl] = useState<string>(
+    loadStoredAppsScriptUrl
+  );
+  const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(
+    loadStoredAutoSyncPref
+  );
   const [lastSheetSyncInfo, setLastSheetSyncInfo] = useState<string>('');
   const [sheetsFocusTrigger, setSheetsFocusTrigger] = useState<number>(0);
 
   const skipNextAutoSyncRef = useRef<boolean>(false);
   const prevSyncSigRef = useRef<string>('');
+  const silentTriedRef = useRef<boolean>(false);
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    try {
+      if (appsScriptUrl) {
+        localStorage.setItem(APPS_SCRIPT_URL_KEY, appsScriptUrl);
+      } else {
+        localStorage.removeItem(APPS_SCRIPT_URL_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [appsScriptUrl]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(AUTOSYNC_PREF_KEY, String(autoSyncEnabled));
+    } catch {
+      // ignore storage errors
+    }
+  }, [autoSyncEnabled]);
 
   useEffect(() => {
     const unsubscribe = initAuth(
@@ -124,6 +175,16 @@ export default function App() {
       (account) => {
         setGoogleAccount(account);
         setNeedsAuth(true);
+        if (account && !silentTriedRef.current && !isCustomDomainHost()) {
+          silentTriedRef.current = true;
+          trySilentAccessToken(account.email).then((res) => {
+            if (res) {
+              setGoogleAccount(res.account);
+              setNeedsAuth(false);
+              setAuthError('');
+            }
+          });
+        }
       }
     );
     return () => unsubscribe();
@@ -188,8 +249,32 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (!appsScriptUrl || connectedSheetMeta) return;
+    let cancelled = false;
+    fetchAppsScriptMetadata(appsScriptUrl)
+      .then((meta) => {
+        if (cancelled) return;
+        setConnectedSheetMeta(meta);
+        const time = new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        setLastSheetSyncInfo(`Terhubung otomatis pukul ${time}`);
+      })
+      .catch(() => {
+        // Error ditangani saat pengguna melakukan aksi manual di panel jika link tidak aktif
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [appsScriptUrl, connectedSheetMeta]);
+
+  useEffect(() => {
     const sig = JSON.stringify({ sptPackages, asnDatabase, dpaBudgets });
-    if (!autoSyncEnabled || needsAuth || !connectedSheetMeta) {
+    const hasBridge = Boolean(appsScriptUrl && connectedSheetMeta);
+    const hasOAuth = Boolean(!needsAuth && connectedSheetMeta);
+
+    if (!autoSyncEnabled || (!hasBridge && !hasOAuth) || !connectedSheetMeta) {
       prevSyncSigRef.current = sig;
       return;
     }
@@ -204,15 +289,23 @@ export default function App() {
     prevSyncSigRef.current = sig;
 
     const token = getAccessToken();
-    if (!token) return;
+    if (!hasBridge && !token) return;
 
     const timer = setTimeout(() => {
-      syncDashboardToSpreadsheet(
-        token,
-        connectedSheetMeta.spreadsheetId,
-        connectedSheetMeta.sheets.map((s) => s.title),
-        { sptPackages, asnDatabase, dpaBudgets }
-      )
+      const syncPromise = hasBridge
+        ? syncDashboardViaAppsScript(appsScriptUrl, {
+            sptPackages,
+            asnDatabase,
+            dpaBudgets,
+          })
+        : syncDashboardToSpreadsheet(
+            token as string,
+            connectedSheetMeta.spreadsheetId,
+            connectedSheetMeta.sheets.map((s) => s.title),
+            { sptPackages, asnDatabase, dpaBudgets }
+          );
+
+      syncPromise
         .then((updatedMeta) => {
           setConnectedSheetMeta(updatedMeta);
           const time = new Date().toLocaleTimeString('id-ID', {
@@ -245,6 +338,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [
     autoSyncEnabled,
+    appsScriptUrl,
     needsAuth,
     connectedSheetMeta,
     sptPackages,
@@ -513,7 +607,9 @@ export default function App() {
           activeSptId={activePackage?.id || activeSptId}
           onSelectActiveSpt={handleSelectActiveSpt}
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-          isSheetsConnected={Boolean(connectedSheetMeta && !needsAuth)}
+          isSheetsConnected={Boolean(
+            connectedSheetMeta && (!needsAuth || appsScriptUrl)
+          )}
           onOpenSheets={() => {
             setActiveTab('dashboard');
             setSidebarOpen(false);
@@ -540,6 +636,8 @@ export default function App() {
               onAuthExpired={() => setNeedsAuth(true)}
               sheetMeta={connectedSheetMeta}
               onSheetMetaChange={setConnectedSheetMeta}
+              appsScriptUrl={appsScriptUrl}
+              onAppsScriptUrlChange={setAppsScriptUrl}
               autoSyncEnabled={autoSyncEnabled}
               onAutoSyncEnabledChange={(enabled) => {
                 if (enabled) {
