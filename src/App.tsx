@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { User } from 'firebase/auth';
 import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import {
   ActiveMenuTab,
@@ -14,7 +13,12 @@ import {
   initialDPABudgets,
   initialSPTPackages,
 } from './mockData';
-import { initAuth, googleSignIn } from './services/googleAuth';
+import {
+  GoogleAccountProfile,
+  googleSignIn,
+  googleSignInWithGis,
+  initAuth,
+} from './services/googleAuth';
 import { DashboardSyncPayload } from './services/googleSheetsService';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -87,21 +91,24 @@ export default function App() {
   const [editingPackage, setEditingPackage] = useState<SPTPackage | null>(null);
   const [rekapKodeRekFilter, setRekapKodeRekFilter] = useState<string>('');
 
-  const [googleUser, setGoogleUser] = useState<User | null>(null);
+  const [googleAccount, setGoogleAccount] =
+    useState<GoogleAccountProfile | null>(null);
   const [needsAuth, setNeedsAuth] = useState<boolean>(true);
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string>('');
   const [sheetsFocusTrigger, setSheetsFocusTrigger] = useState<number>(0);
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   useEffect(() => {
     const unsubscribe = initAuth(
-      (user) => {
-        setGoogleUser(user);
+      (account) => {
+        setGoogleAccount(account);
         setNeedsAuth(false);
+        setAuthError('');
       },
-      (user) => {
-        setGoogleUser(user);
+      (account) => {
+        setGoogleAccount(account);
         setNeedsAuth(true);
       }
     );
@@ -156,9 +163,12 @@ export default function App() {
     (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
       const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       setToasts((prev) => [...prev, { id, message, type }]);
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 3200);
+      setTimeout(
+        () => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        },
+        type === 'warning' ? 6000 : 3500
+      );
     },
     []
   );
@@ -333,23 +343,45 @@ export default function App() {
     setSidebarOpen(false);
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (forceConsent = false) => {
     setIsSigningIn(true);
+    setAuthError('');
     try {
-      const result = await googleSignIn();
-      if (result) {
-        setGoogleUser(result.user);
-        setNeedsAuth(false);
-        addToast(
-          `Terhubung dengan akun Google ${result.user.email || ''}.`,
-          'success'
-        );
-      }
+      const result = await googleSignIn(forceConsent);
+      setGoogleAccount(result.account);
+      setNeedsAuth(false);
+      setAuthError('');
+      addToast(
+        `Terhubung dengan akun Google ${result.account.email || ''}.`,
+        'success'
+      );
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
           : 'Gagal masuk dengan Google. Coba lagi.';
+      setAuthError(msg);
+      addToast(msg, 'warning');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleGoogleSignInGis = async () => {
+    setIsSigningIn(true);
+    setAuthError('');
+    try {
+      const result = await googleSignInWithGis(true);
+      setGoogleAccount(result.account);
+      setNeedsAuth(false);
+      setAuthError('');
+      addToast('Otorisasi Google Sheets berhasil!', 'success');
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal otorisasi alternatif Google Sheets.';
+      setAuthError(msg);
       addToast(msg, 'warning');
     } finally {
       setIsSigningIn(false);
@@ -416,10 +448,13 @@ export default function App() {
               onSwitchTab={handleSelectTab}
               onOpenPackageView={handleOpenPackageView}
               onEditPackage={handleEditPackage}
-              googleUser={googleUser}
+              googleAccount={googleAccount}
               needsAuth={needsAuth}
               isSigningIn={isSigningIn}
+              authError={authError}
+              onClearAuthError={() => setAuthError('')}
               onGoogleSignIn={handleGoogleSignIn}
+              onGoogleSignInGis={handleGoogleSignInGis}
               onAuthExpired={() => setNeedsAuth(true)}
               onApplyImportedData={handleApplyImportedData}
               onNotify={addToast}

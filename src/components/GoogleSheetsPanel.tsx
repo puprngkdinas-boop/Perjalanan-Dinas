@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { User } from 'firebase/auth';
 import {
   FileSpreadsheet,
   Link2,
@@ -16,11 +15,13 @@ import {
   ChevronDown,
   ChevronUp,
   TableProperties,
+  KeyRound,
 } from 'lucide-react';
 import { ASNEmployee, DPABudgetItem, SPTPackage } from '../types';
 import {
-  getAccessToken,
   clearAccessToken,
+  getAccessToken,
+  GoogleAccountProfile,
   logout,
 } from '../services/googleAuth';
 import {
@@ -28,6 +29,7 @@ import {
   createDashboardSpreadsheet,
   DASHBOARD_SHEET_TABS,
   DashboardSyncPayload,
+  explainSpreadsheetUrlIssue,
   extractSpreadsheetId,
   fetchSpreadsheetMetadata,
   importFromMappedTabs,
@@ -99,10 +101,13 @@ type PendingAction =
     };
 
 interface GoogleSheetsPanelProps {
-  googleUser: User | null;
+  googleAccount: GoogleAccountProfile | null;
   needsAuth: boolean;
   isSigningIn: boolean;
-  onGoogleSignIn: () => Promise<void>;
+  authError: string;
+  onClearAuthError: () => void;
+  onGoogleSignIn: (forceConsent?: boolean) => Promise<void>;
+  onGoogleSignInGis: () => Promise<void>;
   onAuthExpired: () => void;
   sptPackages: SPTPackage[];
   asnDatabase: ASNEmployee[];
@@ -117,10 +122,13 @@ interface GoogleSheetsPanelProps {
 }
 
 export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
-  googleUser,
+  googleAccount,
   needsAuth,
   isSigningIn,
+  authError,
+  onClearAuthError,
   onGoogleSignIn,
+  onGoogleSignInGis,
   onAuthExpired,
   sptPackages,
   asnDatabase,
@@ -143,6 +151,9 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
   const [showCreateBox, setShowCreateBox] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
 
+  const [panelError, setPanelError] = useState<string>('');
+  const [needsConsentRetry, setNeedsConsentRetry] = useState<boolean>(false);
+
   const [mapAsnTab, setMapAsnTab] = useState<string>('');
   const [mapDpaTab, setMapDpaTab] = useState<string>('');
   const [mapSptTab, setMapSptTab] = useState<string>('');
@@ -156,6 +167,9 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null
   );
+
+  const isInIframe =
+    typeof window !== 'undefined' && window.self !== window.top;
 
   useEffect(() => {
     if (expandTrigger > 0) {
@@ -200,6 +214,8 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
       if (err instanceof SheetsAuthError) {
         clearAccessToken();
         onAuthExpired();
+        setNeedsConsentRetry(err.needsConsent);
+        setPanelError(err.message);
         onNotify(err.message, 'warning');
         return;
       }
@@ -207,6 +223,8 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
         err instanceof Error
           ? err.message
           : 'Terjadi kesalahan saat menghubungi Google Sheets.';
+      setNeedsConsentRetry(false);
+      setPanelError(message);
       onNotify(message, 'warning');
     },
     [onAuthExpired, onNotify]
@@ -216,7 +234,10 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     const token = getAccessToken();
     if (!token || needsAuth) {
       onAuthExpired();
-      onNotify('Silakan masuk dengan akun Google terlebih dahulu.', 'info');
+      const msg =
+        'Langkah 1 belum selesai: Klik tombol "Sign in with Google" (atau "Login OAuth Alternatif") terlebih dahulu agar aplikasi mendapat izin membaca spreadsheet Anda.';
+      setPanelError(msg);
+      onNotify(msg, 'info');
       return null;
     }
     return token;
@@ -232,6 +253,8 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
       .then((meta) => {
         if (cancelled) return;
         setSheetMeta(meta);
+        setPanelError('');
+        setNeedsConsentRetry(false);
         persistSheetRef({
           spreadsheetId: meta.spreadsheetId,
           title: meta.title,
@@ -258,22 +281,26 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
   ]);
 
   const handleConnectExisting = async () => {
-    const token = requireToken();
-    if (!token) return;
+    setPanelError('');
+    setNeedsConsentRetry(false);
 
     const extracted = extractSpreadsheetId(sheetInput);
     if (!extracted) {
-      onNotify(
-        'Masukkan tautan URL Google Sheets (https://docs.google.com/spreadsheets/d/...) atau ID Spreadsheet yang valid.',
-        'warning'
-      );
+      const msg = explainSpreadsheetUrlIssue(sheetInput);
+      setPanelError(msg);
+      onNotify(msg, 'warning');
       return;
     }
+
+    const token = requireToken();
+    if (!token) return;
 
     setIsBusy(true);
     try {
       const meta = await fetchSpreadsheetMetadata(token, extracted);
       setSheetMeta(meta);
+      setPanelError('');
+      setNeedsConsentRetry(false);
       persistSheetRef({
         spreadsheetId: meta.spreadsheetId,
         title: meta.title,
@@ -301,6 +328,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     setPreviewRows([]);
     setShowPreview(false);
     setSheetInput('');
+    setPanelError('');
     persistSheetRef(null);
     onNotify('Tautan spreadsheet diputuskan dari dasbor.', 'info');
   };
@@ -310,6 +338,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     if (!token || !sheetMeta || !selectedTabTitle) return;
 
     setIsBusy(true);
+    setPanelError('');
     try {
       const rows = await readSheetValues(
         token,
@@ -329,6 +358,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
   const handleRequestCreateSpreadsheet = () => {
     const token = requireToken();
     if (!token) return;
+    setPanelError('');
     setPendingAction({
       kind: 'create',
       title:
@@ -339,6 +369,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
   const handleRequestPushSync = () => {
     const token = requireToken();
     if (!token || !sheetMeta) return;
+    setPanelError('');
     setPendingAction({
       kind: 'push',
       spreadsheetId: sheetMeta.spreadsheetId,
@@ -351,6 +382,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     if (!token || !sheetMeta) return;
 
     setIsBusy(true);
+    setPanelError('');
     try {
       const result = await pullDashboardFromSpreadsheet(
         token,
@@ -376,14 +408,15 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     if (!token || !sheetMeta) return;
 
     if (!mapAsnTab && !mapDpaTab && !mapSptTab) {
-      onNotify(
-        'Pilih minimal satu tab (ASN, Pagu DPA, atau Rekap SPT) yang ingin ditarik dari spreadsheet Anda.',
-        'warning'
-      );
+      const msg =
+        'Pilih minimal satu tab (ASN, Pagu DPA, atau Rekap SPT) yang ingin ditarik dari spreadsheet Anda.';
+      setPanelError(msg);
+      onNotify(msg, 'warning');
       return;
     }
 
     setIsBusy(true);
+    setPanelError('');
     try {
       const result = await importFromMappedTabs(
         token,
@@ -429,6 +462,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     };
 
     setIsBusy(true);
+    setPanelError('');
     try {
       let updatedMeta: SpreadsheetMeta;
       if (action.kind === 'create') {
@@ -480,6 +514,9 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
   const handleGoogleLogout = async () => {
     await logout();
     setSheetMeta(null);
+    setPanelError('');
+    setNeedsConsentRetry(false);
+    onClearAuthError();
     onAuthExpired();
     onNotify('Sesi akun Google ditutup.', 'info');
   };
@@ -494,6 +531,8 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
     sheetMeta?.sheets.some((s) => s.title === 'SIM_SPPD_DATA') ?? false;
   const selectableTabs =
     sheetMeta?.sheets.filter((s) => s.title !== 'SIM_SPPD_DATA') || [];
+
+  const activeError = panelError || authError;
 
   return (
     <>
@@ -527,14 +566,14 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {!needsAuth && googleUser ? (
+            {!needsAuth && googleAccount ? (
               <div className="flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-xl border border-white/15">
                 <div className="text-right">
                   <p className="text-[11px] font-bold leading-tight">
-                    {googleUser.displayName || 'Akun Google'}
+                    {googleAccount.displayName}
                   </p>
                   <p className="text-[10px] text-emerald-200 leading-tight">
-                    {googleUser.email}
+                    {googleAccount.email || 'OAuth Aktif'}
                   </p>
                 </div>
                 <button
@@ -548,7 +587,7 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
               </div>
             ) : (
               <GoogleSignInButton
-                onClick={onGoogleSignIn}
+                onClick={() => onGoogleSignIn(false)}
                 disabled={isSigningIn}
                 label={isSigningIn ? 'Menghubungkan...' : 'Sign in with Google'}
               />
@@ -575,8 +614,8 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
               {sheetMeta
                 ? `Spreadsheet aktif: ${sheetMeta.title} (${sheetMeta.sheets.length} tab)`
                 : savedRef
-                  ? `Spreadsheet tersimpan: ${savedRef.title} — klik Buka Panel untuk menghubungkan`
-                  : 'Panel Google Sheets diciutkan — klik tanda panah untuk menempelkan link Spreadsheet Anda.'}
+                  ? `Spreadsheet tersimpan: ${savedRef.title} — klik Atur Koneksi untuk menghubungkan`
+                  : 'Panel Google Sheets diciutkan — klik Atur Koneksi untuk menempelkan link Spreadsheet Anda.'}
             </span>
             <div className="flex items-center gap-2">
               {sheetMeta && !needsAuth && (
@@ -614,14 +653,73 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
           </div>
         ) : (
           <div className="p-5 space-y-4">
-            {needsAuth ? (
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* Banner Diagnosa Error Persisten */}
+            {activeError && (
+              <div className="rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-900 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                  <div className="space-y-2">
+                    <p className="font-bold leading-relaxed">{activeError}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {needsConsentRetry && (
+                        <button
+                          type="button"
+                          onClick={() => onGoogleSignIn(true)}
+                          disabled={isSigningIn}
+                          className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                          <span>Izinkan Ulang Google Sheets</span>
+                        </button>
+                      )}
+                      {needsAuth && (
+                        <button
+                          type="button"
+                          onClick={onGoogleSignInGis}
+                          disabled={isSigningIn}
+                          className="px-3 py-1.5 rounded-lg bg-[#0F294A] hover:bg-blue-900 text-white font-bold text-[11px] cursor-pointer"
+                        >
+                          Login OAuth Alternatif
+                        </button>
+                      )}
+                      {isInIframe && (
+                        <a
+                          href={window.location.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold text-[11px] inline-flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Buka Aplikasi di Tab Baru</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanelError('');
+                    setNeedsConsentRetry(false);
+                    onClearAuthError();
+                  }}
+                  className="p-1 rounded-lg hover:bg-rose-100 text-rose-700 cursor-pointer shrink-0"
+                  aria-label="Tutup pesan error"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {/* Langkah 1: Otorisasi Akun Google */}
+            {needsAuth && (
+              <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-bold text-[#0F294A]">
-                    Langkah 1: Masuk dengan Akun Google Pemilik / Editor Spreadsheet
+                  <p className="text-xs font-extrabold text-[#0F294A]">
+                    Langkah 1: Masuk &amp; Beri Izin Akses Google Sheets
                   </p>
-                  <p className="text-[11px] text-slate-500">
-                    Setelah masuk, tempelkan URL Google Spreadsheet yang sudah Anda siapkan agar dasbor dapat membaca dan menyinkronkan data secara langsung.
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    Masuk dengan akun Google yang memiliki akses Editor/Viewer ke spreadsheet Anda. Saat layar persetujuan Google muncul, pastikan kotak izin <strong>Google Sheets</strong> dicentang.
                     {savedRef && (
                       <>
                         {' '}
@@ -630,320 +728,352 @@ export const GoogleSheetsPanel: React.FC<GoogleSheetsPanelProps> = ({
                     )}
                   </p>
                 </div>
-                <div className="shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <GoogleSignInButton
-                    onClick={onGoogleSignIn}
+                    onClick={() => onGoogleSignIn(false)}
                     disabled={isSigningIn}
                     label={
                       isSigningIn ? 'Menghubungkan...' : 'Sign in with Google'
                     }
                   />
+                  <button
+                    type="button"
+                    onClick={onGoogleSignInGis}
+                    disabled={isSigningIn}
+                    className="px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#0F294A] text-xs font-bold cursor-pointer"
+                  >
+                    Login OAuth Alternatif
+                  </button>
+                  {isInIframe && (
+                    <a
+                      href={window.location.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Gunakan ini jika pop-up login Google diblokir di dalam tampilan preview"
+                      className="px-3 py-2.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-amber-900 text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Tab Baru</span>
+                    </a>
+                  )}
                 </div>
               </div>
-            ) : (
-              <>
-                {/* Form Utama: Hubungkan Spreadsheet yang Sudah Disiapkan */}
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2.5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label className="text-xs font-extrabold text-[#0F294A]">
-                      Tempel Link / ID Google Spreadsheet yang Sudah Anda Siapkan
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateBox((prev) => !prev)}
-                      className="text-[11px] font-bold text-emerald-800 hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>
-                        {showCreateBox
-                          ? 'Tutup Form Buat Baru'
-                          : 'Belum punya? Buat Spreadsheet Baru'}
-                      </span>
-                    </button>
-                  </div>
+            )}
 
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={sheetInput}
-                      onChange={(e) => setSheetInput(e.target.value)}
-                      placeholder="https://docs.google.com/spreadsheets/d/1AbCdEf.../edit atau Spreadsheet ID"
-                      className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleConnectExisting}
-                      disabled={isBusy}
-                      className="px-5 py-2.5 rounded-xl bg-[#0F294A] hover:bg-blue-900 disabled:opacity-60 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
-                    >
-                      <Link2 className="w-4 h-4 text-amber-400" />
-                      <span>{isBusy ? 'Memuat...' : 'Hubungkan Spreadsheet'}</span>
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-slate-600">
-                    Pastikan akun Google yang login ({googleUser?.email || 'Anda'}) memiliki akses <strong>Editor</strong> pada Google Sheets tersebut.
-                  </p>
+            {/* Langkah 2: Tempel Link / ID Google Spreadsheet Anda (Selalu Terlihat) */}
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label className="text-xs font-extrabold text-[#0F294A]">
+                  {needsAuth
+                    ? 'Langkah 2: Tempel Link / ID Google Spreadsheet yang Sudah Anda Siapkan'
+                    : 'Tempel Link / ID Google Spreadsheet yang Sudah Anda Siapkan'}
+                </label>
+                {!needsAuth && (
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateBox((prev) => !prev)}
+                    className="text-[11px] font-bold text-emerald-800 hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>
+                      {showCreateBox
+                        ? 'Tutup Form Buat Baru'
+                        : 'Belum punya? Buat Spreadsheet Baru'}
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={sheetInput}
+                  onChange={(e) => {
+                    setSheetInput(e.target.value);
+                    if (panelError) setPanelError('');
+                  }}
+                  placeholder="https://docs.google.com/spreadsheets/d/1AbCdEf.../edit atau Spreadsheet ID"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleConnectExisting}
+                  disabled={isBusy}
+                  className="px-5 py-2.5 rounded-xl bg-[#0F294A] hover:bg-blue-900 disabled:opacity-60 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
+                >
+                  <Link2 className="w-4 h-4 text-amber-400" />
+                  <span>{isBusy ? 'Memuat...' : 'Hubungkan Spreadsheet'}</span>
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-600">
+                {needsAuth ? (
+                  'Anda dapat menempelkan link Google Sheets di sini, lalu selesaikan Langkah 1 sebelum menekan Hubungkan.'
+                ) : (
+                  <>
+                    Login aktif:{' '}
+                    <strong>{googleAccount?.email || 'Akun Google'}</strong>. Pastikan file Google Sheets sudah dibuka aksesnya (Share) untuk akun ini.
+                  </>
+                )}
+              </p>
+            </div>
+
+            {/* Form Sekunder Opsional: Buat Spreadsheet Baru */}
+            {!needsAuth && showCreateBox && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
+                <label className="block text-xs font-extrabold text-[#0F294A]">
+                  Buat Google Spreadsheet Baru Khusus SIM-SPPD
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={newSheetTitle}
+                    onChange={(e) => setNewSheetTitle(e.target.value)}
+                    placeholder="Judul Google Spreadsheet baru..."
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRequestCreateSpreadsheet}
+                    disabled={isBusy}
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Buat &amp; Isi Data Dasbor</span>
+                  </button>
                 </div>
+              </div>
+            )}
 
-                {/* Form Sekunder Opsional: Buat Spreadsheet Baru */}
-                {showCreateBox && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
-                    <label className="block text-xs font-extrabold text-[#0F294A]">
-                      Buat Google Spreadsheet Baru Khusus SIM-SPPD
-                    </label>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="text"
-                        value={newSheetTitle}
-                        onChange={(e) => setNewSheetTitle(e.target.value)}
-                        placeholder="Judul Google Spreadsheet baru..."
-                        className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none"
+            {/* Panel Manajemen Spreadsheet Terhubung */}
+            {!needsAuth && sheetMeta && (
+              <div className="rounded-xl border border-emerald-200 bg-white p-4 space-y-4 shadow-xs">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span className="text-sm font-extrabold text-[#0F294A] truncate">
+                        {sheetMeta.title}
+                      </span>
+                      {lastSyncedAt && (
+                        <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                          Sinkron terakhir {lastSyncedAt}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-500 font-mono truncate">
+                      {sheetMeta.sheets.length} Tab:{' '}
+                      {sheetMeta.sheets.map((s) => s.title).join(', ')}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleRequestPushSync}
+                      disabled={isBusy}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${isBusy ? 'animate-spin' : ''}`}
                       />
+                      <span>Kirim / Sinkronkan ke Sheets</span>
+                    </button>
+
+                    {hasSnapshotTab && (
                       <button
                         type="button"
-                        onClick={handleRequestCreateSpreadsheet}
+                        onClick={handleRequestPullSnapshot}
                         disabled={isBusy}
-                        className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Buat &amp; Isi Data Dasbor</span>
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Pulihkan Snapshot SIM_SPPD</span>
                       </button>
-                    </div>
-                  </div>
-                )}
+                    )}
 
-                {/* Panel Manajemen Spreadsheet Terhubung */}
-                {sheetMeta && (
-                  <div className="rounded-xl border border-emerald-200 bg-white p-4 space-y-4 shadow-xs">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                          <span className="text-sm font-extrabold text-[#0F294A] truncate">
-                            {sheetMeta.title}
-                          </span>
-                          {lastSyncedAt && (
-                            <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
-                              Sinkron terakhir {lastSyncedAt}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500 font-mono truncate">
-                          {sheetMeta.sheets.length} Tab:{' '}
-                          {sheetMeta.sheets.map((s) => s.title).join(', ')}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={handleRequestPushSync}
-                          disabled={isBusy}
-                          className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
-                        >
-                          <RefreshCw
-                            className={`w-3.5 h-3.5 ${isBusy ? 'animate-spin' : ''}`}
-                          />
-                          <span>Kirim / Sinkronkan ke Sheets</span>
-                        </button>
-
-                        {hasSnapshotTab && (
-                          <button
-                            type="button"
-                            onClick={handleRequestPullSnapshot}
-                            disabled={isBusy}
-                            className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>Pulihkan Snapshot SIM_SPPD</span>
-                          </button>
-                        )}
-
-                        {safeSheetUrl && (
-                          <a
-                            href={safeSheetUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0F294A] text-xs font-bold flex items-center gap-1.5"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 text-emerald-700" />
-                            <span>Buka Sheets</span>
-                          </a>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={handleDisconnectSpreadsheet}
-                          title="Putuskan Tautan Spreadsheet"
-                          className="p-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 cursor-pointer"
-                        >
-                          <Unlink className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Pemetaan Tab Spreadsheet Milik Pengguna */}
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <TableProperties className="w-4 h-4 text-[#0F294A]" />
-                          <h4 className="text-xs font-extrabold text-[#0F294A]">
-                            Tarik Data dari Tab Spreadsheet Anda (Pemetaan Fleksibel)
-                          </h4>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleRequestMappedPull}
-                          disabled={
-                            isBusy || (!mapAsnTab && !mapDpaTab && !mapSptTab)
-                          }
-                          className="px-3.5 py-1.5 rounded-lg bg-[#0F294A] hover:bg-blue-900 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-                        >
-                          <Download className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Tarik dari Tab Terpilih</span>
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                            Tab Data Pegawai / ASN
-                          </label>
-                          <select
-                            value={mapAsnTab}
-                            onChange={(e) => setMapAsnTab(e.target.value)}
-                            className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F294A]"
-                          >
-                            <option value="">-- Tidak Diimpor --</option>
-                            {selectableTabs.map((s) => (
-                              <option key={s.sheetId} value={s.title}>
-                                {s.title}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                            Tab Pagu / Anggaran DPA
-                          </label>
-                          <select
-                            value={mapDpaTab}
-                            onChange={(e) => setMapDpaTab(e.target.value)}
-                            className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F294A]"
-                          >
-                            <option value="">-- Tidak Diimpor --</option>
-                            {selectableTabs.map((s) => (
-                              <option key={s.sheetId} value={s.title}>
-                                {s.title}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                            Tab Rekap SPT / SPPD
-                          </label>
-                          <select
-                            value={mapSptTab}
-                            onChange={(e) => setMapSptTab(e.target.value)}
-                            className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F294A]"
-                          >
-                            <option value="">-- Tidak Diimpor --</option>
-                            {selectableTabs.map((s) => (
-                              <option key={s.sheetId} value={s.title}>
-                                {s.title}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-slate-500">
-                        Sistem membaca judul kolom pada baris ke-1 secara otomatis (seperti Nama, NIP, Pangkat, Kode Rekening, Pagu, Nomor SPT, Tujuan, Bruto).
-                      </p>
-                    </div>
-
-                    {/* Pemilih Tab & Pratinjau Isi Sheet */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-bold text-slate-700">
-                        Pratinjau Tab Sheet:
-                      </span>
-                      <select
-                        value={selectedTabTitle}
-                        onChange={(e) => {
-                          setSelectedTabTitle(e.target.value);
-                          setShowPreview(false);
-                        }}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-[#0F294A]"
+                    {safeSheetUrl && (
+                      <a
+                        href={safeSheetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[#0F294A] text-xs font-bold flex items-center gap-1.5"
                       >
-                        {sheetMeta.sheets.map((s) => (
+                        <ExternalLink className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Buka Sheets</span>
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleDisconnectSpreadsheet}
+                      title="Putuskan Tautan Spreadsheet"
+                      className="p-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 cursor-pointer"
+                    >
+                      <Unlink className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Pemetaan Tab Spreadsheet Milik Pengguna */}
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <TableProperties className="w-4 h-4 text-[#0F294A]" />
+                      <h4 className="text-xs font-extrabold text-[#0F294A]">
+                        Tarik Data dari Tab Spreadsheet Anda (Pemetaan Fleksibel)
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRequestMappedPull}
+                      disabled={
+                        isBusy || (!mapAsnTab && !mapDpaTab && !mapSptTab)
+                      }
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0F294A] hover:bg-blue-900 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Tarik dari Tab Terpilih</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Tab Data Pegawai / ASN
+                      </label>
+                      <select
+                        value={mapAsnTab}
+                        onChange={(e) => setMapAsnTab(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F294A]"
+                      >
+                        <option value="">-- Tidak Diimpor --</option>
+                        {selectableTabs.map((s) => (
                           <option key={s.sheetId} value={s.title}>
                             {s.title}
                           </option>
                         ))}
                       </select>
-                      <button
-                        type="button"
-                        onClick={handlePreviewSelectedTab}
-                        disabled={isBusy || !selectedTabTitle}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-blue-700" />
-                        <span>Lihat Isi Tab</span>
-                      </button>
-                      {showPreview && (
-                        <button
-                          type="button"
-                          onClick={() => setShowPreview(false)}
-                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-bold cursor-pointer"
-                        >
-                          Tutup Pratinjau
-                        </button>
-                      )}
                     </div>
 
-                    {showPreview && (
-                      <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto max-h-64">
-                        {previewRows.length === 0 ? (
-                          <p className="p-4 text-xs text-slate-500 text-center">
-                            Tab "{selectedTabTitle}" masih kosong atau belum memiliki baris data.
-                          </p>
-                        ) : (
-                          <table className="w-full text-left border-collapse text-[11px]">
-                            <thead>
-                              <tr className="bg-slate-100 border-b border-slate-200 font-bold text-[#0F294A]">
-                                {previewRows[0].map((cell, cIdx) => (
-                                  <th
-                                    key={cIdx}
-                                    className="px-2.5 py-1.5 whitespace-nowrap"
-                                  >
-                                    {cell || `Kolom ${cIdx + 1}`}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                              {previewRows.slice(1).map((row, rIdx) => (
-                                <tr key={rIdx} className="hover:bg-slate-50">
-                                  {previewRows[0].map((_, cIdx) => (
-                                    <td
-                                      key={cIdx}
-                                      className="px-2.5 py-1.5 whitespace-nowrap max-w-[220px] truncate text-slate-700"
-                                    >
-                                      {row[cIdx] ?? ''}
-                                    </td>
-                                  ))}
-                                </tr>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Tab Pagu / Anggaran DPA
+                      </label>
+                      <select
+                        value={mapDpaTab}
+                        onChange={(e) => setMapDpaTab(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F294A]"
+                      >
+                        <option value="">-- Tidak Diimpor --</option>
+                        {selectableTabs.map((s) => (
+                          <option key={s.sheetId} value={s.title}>
+                            {s.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Tab Rekap SPT / SPPD
+                      </label>
+                      <select
+                        value={mapSptTab}
+                        onChange={(e) => setMapSptTab(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0F294A]"
+                      >
+                        <option value="">-- Tidak Diimpor --</option>
+                        {selectableTabs.map((s) => (
+                          <option key={s.sheetId} value={s.title}>
+                            {s.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Sistem membaca judul kolom pada baris ke-1 secara otomatis (seperti Nama, NIP, Pangkat, Kode Rekening, Pagu, Nomor SPT, Tujuan, Bruto).
+                  </p>
+                </div>
+
+                {/* Pemilih Tab & Pratinjau Isi Sheet */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold text-slate-700">
+                    Pratinjau Tab Sheet:
+                  </span>
+                  <select
+                    value={selectedTabTitle}
+                    onChange={(e) => {
+                      setSelectedTabTitle(e.target.value);
+                      setShowPreview(false);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-[#0F294A]"
+                  >
+                    {sheetMeta.sheets.map((s) => (
+                      <option key={s.sheetId} value={s.title}>
+                        {s.title}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handlePreviewSelectedTab}
+                    disabled={isBusy || !selectedTabTitle}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5 text-blue-700" />
+                    <span>Lihat Isi Tab</span>
+                  </button>
+                  {showPreview && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview(false)}
+                      className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-bold cursor-pointer"
+                    >
+                      Tutup Pratinjau
+                    </button>
+                  )}
+                </div>
+
+                {showPreview && (
+                  <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto max-h-64">
+                    {previewRows.length === 0 ? (
+                      <p className="p-4 text-xs text-slate-500 text-center">
+                        Tab "{selectedTabTitle}" masih kosong atau belum memiliki baris data.
+                      </p>
+                    ) : (
+                      <table className="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                          <tr className="bg-slate-100 border-b border-slate-200 font-bold text-[#0F294A]">
+                            {previewRows[0].map((cell, cIdx) => (
+                              <th
+                                key={cIdx}
+                                className="px-2.5 py-1.5 whitespace-nowrap"
+                              >
+                                {cell || `Kolom ${cIdx + 1}`}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {previewRows.slice(1).map((row, rIdx) => (
+                            <tr key={rIdx} className="hover:bg-slate-50">
+                              {previewRows[0].map((_, cIdx) => (
+                                <td
+                                  key={cIdx}
+                                  className="px-2.5 py-1.5 whitespace-nowrap max-w-[220px] truncate text-slate-700"
+                                >
+                                  {row[cIdx] ?? ''}
+                                </td>
                               ))}
-                            </tbody>
-                          </table>
-                        )}
-                      </div>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     )}
                   </div>
                 )}
-              </>
+              </div>
             )}
           </div>
         )}

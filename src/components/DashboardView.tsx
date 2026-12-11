@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { User } from 'firebase/auth';
+import { GoogleAccountProfile } from '../services/googleAuth';
 import {
   Landmark,
   PlusCircle,
@@ -24,10 +24,13 @@ interface DashboardViewProps {
   onSwitchTab: (tab: ActiveMenuTab) => void;
   onOpenPackageView: (pkgId: string, targetTab: ActiveMenuTab) => void;
   onEditPackage: (pkg: SPTPackage) => void;
-  googleUser: User | null;
+  googleAccount: GoogleAccountProfile | null;
   needsAuth: boolean;
   isSigningIn: boolean;
-  onGoogleSignIn: () => Promise<void>;
+  authError: string;
+  onClearAuthError: () => void;
+  onGoogleSignIn: (forceConsent?: boolean) => Promise<void>;
+  onGoogleSignInGis: () => Promise<void>;
   onAuthExpired: () => void;
   onApplyImportedData: (
     payload: Partial<DashboardSyncPayload>,
@@ -44,10 +47,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSwitchTab,
   onOpenPackageView,
   onEditPackage,
-  googleUser,
+  googleAccount,
   needsAuth,
   isSigningIn,
+  authError,
+  onClearAuthError,
   onGoogleSignIn,
+  onGoogleSignInGis,
   onAuthExpired,
   onApplyImportedData,
   onNotify,
@@ -173,10 +179,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Panel Koneksi & Sinkronisasi Google Spreadsheets (Posisi Utama) */}
       <div ref={sheetsSectionRef} className="scroll-mt-4">
         <GoogleSheetsPanel
-          googleUser={googleUser}
+          googleAccount={googleAccount}
           needsAuth={needsAuth}
           isSigningIn={isSigningIn}
+          authError={authError}
+          onClearAuthError={onClearAuthError}
           onGoogleSignIn={onGoogleSignIn}
+          onGoogleSignInGis={onGoogleSignInGis}
           onAuthExpired={onAuthExpired}
           sptPackages={sptPackages}
           asnDatabase={asnDatabase}

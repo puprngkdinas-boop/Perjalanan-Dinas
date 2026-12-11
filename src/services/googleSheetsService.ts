@@ -29,13 +29,37 @@ export interface DashboardSyncPayload {
 }
 
 export class SheetsAuthError extends Error {
-  constructor(message: string) {
+  needsConsent: boolean;
+  constructor(message: string, needsConsent = false) {
     super(message);
     this.name = 'SheetsAuthError';
+    this.needsConsent = needsConsent;
   }
 }
 
 const SPREADSHEET_ID_REGEX = /^[a-zA-Z0-9-_]{15,120}$/;
+
+function extractCandidateUrl(input: string): string {
+  const trimmed = input.trim();
+  const urlMatch = trimmed.match(/https?:\/\/[^\s"'<>]+/i);
+  if (urlMatch) return urlMatch[0];
+  const bareMatch = trimmed.match(
+    /(?:docs|drive)\.google\.com\/[^\s"'<>]+/i
+  );
+  if (bareMatch) return `https://${bareMatch[0]}`;
+  return trimmed;
+}
+
+export function explainSpreadsheetUrlIssue(input: string): string {
+  const candidate = extractCandidateUrl(input);
+  if (!candidate) {
+    return 'Tempelkan URL Google Sheets atau Spreadsheet ID terlebih dahulu.';
+  }
+  if (/\/spreadsheets\/d\/e\//i.test(candidate)) {
+    return 'Tautan "Publish to web" (/d/e/...) tidak dapat dipakai untuk sinkronisasi. Buka spreadsheet Anda lalu salin URL dari tombol Bagikan (Share) atau address bar browser (berisi /spreadsheets/d/ID/edit).';
+  }
+  return 'Format tautan tidak dikenali. Gunakan URL Google Sheets seperti https://docs.google.com/spreadsheets/d/1AbCdEf.../edit atau tempel Spreadsheet ID-nya.';
+}
 
 export function extractSpreadsheetId(input: string): string | null {
   const trimmed = input.trim();
@@ -45,18 +69,34 @@ export function extractSpreadsheetId(input: string): string | null {
     return trimmed;
   }
 
+  const candidate = extractCandidateUrl(trimmed);
+  if (/\/spreadsheets\/d\/e\//i.test(candidate)) {
+    return null;
+  }
+
   try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.protocol !== 'https:' ||
-      parsed.hostname !== 'docs.google.com'
-    ) {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:') {
       return null;
     }
-    const match = parsed.pathname.match(
-      /\/spreadsheets\/d\/([a-zA-Z0-9-_]{15,120})/
-    );
-    return match ? match[1] : null;
+
+    if (parsed.hostname === 'docs.google.com') {
+      const match = parsed.pathname.match(
+        /\/spreadsheets(?:\/u\/\d+)?\/d\/([a-zA-Z0-9-_]{15,120})/
+      );
+      return match ? match[1] : null;
+    }
+
+    if (parsed.hostname === 'drive.google.com') {
+      const fileMatch = parsed.pathname.match(
+        /\/file\/d\/([a-zA-Z0-9-_]{15,120})/
+      );
+      if (fileMatch) return fileMatch[1];
+      const idParam = parsed.searchParams.get('id');
+      if (idParam && SPREADSHEET_ID_REGEX.test(idParam)) return idParam;
+    }
+
+    return null;
   } catch {
     return null;
   }
@@ -93,10 +133,53 @@ async function sheetsFetch<T>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg =
-      data?.error?.message ||
-      `Permintaan Google Sheets gagal (HTTP ${res.status}).`;
-    throw new Error(msg);
+    const rawMsg: string = data?.error?.message || '';
+    const statusText: string = data?.error?.status || '';
+    const detailsText = JSON.stringify(data?.error?.details || '');
+    const combined = `${statusText} ${rawMsg} ${detailsText}`.toLowerCase();
+
+    if (res.status === 403) {
+      if (
+        combined.includes('insufficient') ||
+        combined.includes('scope')
+      ) {
+        throw new SheetsAuthError(
+          'Izin akses Google Sheets belum dicentang saat masuk dengan Google. Klik "Izinkan Ulang Google Sheets" dan pastikan kotak izin Google Sheets dicentang.',
+          true
+        );
+      }
+      if (
+        combined.includes('has not been used') ||
+        combined.includes('is disabled') ||
+        combined.includes('service_disabled')
+      ) {
+        throw new Error(
+          'Google Sheets API belum aktif pada proyek Google Cloud aplikasi ini. Hubungi pengelola untuk mengaktifkan sheets.googleapis.com.'
+        );
+      }
+      throw new Error(
+        'Akun Google Anda tidak memiliki izin akses ke spreadsheet ini. Pastikan file Google Sheets sudah dibagikan (Share) ke akun Google yang Anda gunakan sebagai Editor.'
+      );
+    }
+
+    if (res.status === 404) {
+      throw new Error(
+        'Spreadsheet tidak ditemukan (404). Periksa kembali URL atau Spreadsheet ID yang dimasukkan.'
+      );
+    }
+
+    if (
+      res.status === 400 &&
+      combined.includes('not supported for this document')
+    ) {
+      throw new Error(
+        'File tersebut masih berformat Excel (.xlsx) di Google Drive. Buka file di Google Sheets lalu pilih menu File → Simpan sebagai Google Spreadsheet, kemudian hubungkan link file barunya.'
+      );
+    }
+
+    throw new Error(
+      rawMsg || `Permintaan Google Sheets gagal (HTTP ${res.status}).`
+    );
   }
 
   return data as T;
